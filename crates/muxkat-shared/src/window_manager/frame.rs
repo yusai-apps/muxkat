@@ -24,12 +24,10 @@ impl FrameId {
     }
 }
 
-/// Where a new frame appears.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Opening {
     Centered,
     Saved(FrameBounds),
-    /// The first tab goes under this point of the screen.
     Under {
         point: ScreenPoint,
         width: i32,
@@ -47,9 +45,8 @@ impl Visibility {
         self.hidden.set(true);
     }
 
-    /// Whether the next layout should minimize the frame along with an app the user minimized.
-    /// A layout can come before the taskbar's minimize event, so only the first one after the
-    /// frame was hidden restores the apps instead.
+    /// A layout can come before the taskbar's minimize event, so the first one after the frame was
+    /// hidden restores the apps instead.
     pub fn take_minimize_request(&self, member_minimized: impl FnOnce() -> bool) -> bool {
         !self.hidden.replace(false) && member_minimized()
     }
@@ -57,12 +54,9 @@ impl Visibility {
 
 pub type WindowTitles<D> = Vec<(WindowOf<D>, String)>;
 
-/// A frame and the groups it shows as tabs. The apps of every group sit behind the frame, except
-/// the selected app of the current group.
 #[derive(Clone)]
 pub struct Frame<D: Desktop> {
     pub id: FrameId,
-    /// `None` until its window has opened.
     pub handle: Option<D::Handle>,
     pub groups: GroupTabs<SessionOf<D>>,
     pub renaming: Option<GroupId>,
@@ -70,7 +64,6 @@ pub struct Frame<D: Desktop> {
     pub ui: Option<D::Ui>,
     pub requested: Rc<Cell<bool>>,
     pub reveal: Rc<Cell<Option<usize>>>,
-    /// The titles that name tabs in the sidebar, as last drawn.
     pub drawn_titles: Rc<RefCell<WindowTitles<D>>>,
     pub visibility: Rc<Visibility>,
     desktop: D,
@@ -120,7 +113,6 @@ impl<D: Desktop> Frame<D> {
         selected.filter(|managed| self.platform().live(managed))
     }
 
-    /// Whether the sidebar names a tab by a title that the app has changed since.
     pub fn shows_old_title(&self, window: &WindowOf<D>, title: &str) -> bool {
         let titles = self.drawn_titles.borrow();
         let drawn = titles.iter().find(|(w, _)| w == window);
@@ -168,7 +160,6 @@ impl<D: Desktop> Frame<D> {
         }
     }
 
-    /// A frame that shows a page or an empty group has to hide the apps behind it.
     pub fn cover_apps(&self) -> Result<(), String> {
         match self.handle {
             Some(handle) if self.live_selected().is_none() && self.is_in_front() => {

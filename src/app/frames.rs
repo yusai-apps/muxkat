@@ -1,4 +1,3 @@
-//! Opens the windows of frames and lays them out.
 use super::{
     Frame, FrameHandle, WindowManager,
     backend::FrameBackend,
@@ -44,7 +43,7 @@ fn window_options() -> WindowOptions {
         titlebar: Some(TitlebarOptions {
             title: Some(branding::APP_NAME.into()),
             appears_transparent: true,
-            // Centers the buttons that macOS draws. Windows has none.
+            // Centers the buttons that macOS draws.
             traffic_light_position: Some(point(px(14.0), px(15.0))),
         }),
         show: false,
@@ -56,7 +55,6 @@ fn window_options() -> WindowOptions {
     }
 }
 
-/// Opens a hidden window for a frame. `Event::FrameOpened` reports that `take_opened` has it.
 pub fn open(id: FrameId) {
     with_gpui(move |cx| {
         let (ui, opened) = muxkat_ui::open(window_options(), Rc::new(FrameBackend(id)), cx);
@@ -75,7 +73,6 @@ pub fn open(id: FrameId) {
     });
 }
 
-/// Gives a frame the window that was opened for it, and shows it.
 pub fn attach(manager: &mut WindowManager, opened: OpenedFrame) -> Result<(), String> {
     let handle = opened.handle?;
     let theme = manager.settings().map(|s| s.theme).unwrap_or_default();
@@ -109,7 +106,6 @@ pub fn layout(frame: FrameHandle) -> ShellLayout {
     ShellLayout::new(frame_window::size(frame), compact, frame_window::CONTROLS)
 }
 
-/// What a press at a point of the frame does to its window.
 pub fn hit_test(frame: FrameHandle, point: Point) -> ChromeHit {
     let layout = layout(frame);
     let maximized = frame_window::is_maximized(frame);
@@ -136,8 +132,7 @@ pub fn relayout(handle: FrameHandle) {
     }
 }
 
-/// Shows the error once the layout is over. A frame can close before then, so the controller
-/// does it.
+/// A frame can close before the layout is over, so the controller shows the error.
 pub fn report_layout_error(error: String) {
     if LAYOUT_ERROR.replace(Some(error)).is_none() {
         events::post(Event::LayoutFailed);

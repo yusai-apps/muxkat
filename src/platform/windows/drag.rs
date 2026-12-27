@@ -1,4 +1,3 @@
-//! What following the mouse takes on Windows.
 use super::{
     metrics::{color_to_colorref, window_scale},
     win32::wide,
@@ -9,6 +8,7 @@ use muxkat_shared::{
 };
 use std::{
     cell::RefCell,
+    ops::ControlFlow,
     ptr::{null, null_mut},
 };
 use windows_sys::{
@@ -36,7 +36,6 @@ pub fn pointer() -> ScreenPoint {
     }
 }
 
-/// How far the mouse has to move before a press becomes a drag.
 pub fn threshold() -> ScreenPoint {
     unsafe {
         ScreenPoint {
@@ -63,25 +62,23 @@ pub fn is_escape_down() -> bool {
     pressed(VK_ESCAPE)
 }
 
-/// Lets every frame handle its messages, so both title bars redraw during the drag. Returns whether
-/// the app keeps running.
-pub fn handle_events() -> bool {
+/// Both title bars have to redraw during the drag, so every frame gets its messages.
+pub fn handle_events() -> ControlFlow<()> {
     unsafe {
         MsgWaitForMultipleObjectsEx(0, null(), 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         let mut msg = MSG::default();
         while PeekMessageW(&mut msg, null_mut(), 0, 0, PM_REMOVE) != 0 {
             if msg.message == WM_QUIT {
                 PostQuitMessage(msg.wParam as i32);
-                return false;
+                return ControlFlow::Break(());
             }
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
     }
-    true
+    ControlFlow::Continue(())
 }
 
-/// The window under a point of the screen, and that point inside it.
 pub fn window_at(at: ScreenPoint) -> Option<(HWND, Point)> {
     let mut point = POINT { x: at.x, y: at.y };
     let window = unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) };
@@ -95,7 +92,7 @@ pub fn window_at(at: ScreenPoint) -> Option<(HWND, Point)> {
     Some((window, point))
 }
 
-/// The group's name next to the pointer. Apps cover the frame, so the frame can't draw it.
+/// Apps cover the frame, so the frame can't draw the label.
 pub struct Label {
     window: HWND,
     offset: i32,

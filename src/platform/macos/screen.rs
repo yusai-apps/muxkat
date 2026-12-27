@@ -11,7 +11,6 @@ fn main_height() -> f64 {
         .map_or(0.0, |screen| screen.frame().size.height)
 }
 
-/// Converts a rectangle either way.
 pub fn flip(rect: NSRect) -> NSRect {
     let y = main_height() - rect.origin.y - rect.size.height;
     NSRect::new(NSPoint::new(rect.origin.x, y), rect.size)
@@ -56,14 +55,12 @@ fn contains(rect: NSRect, at: NSPoint) -> bool {
         && (rect.origin.y..=rect.origin.y + rect.size.height).contains(&at.y)
 }
 
-/// The part of the display under a point that the menu bar and the Dock leave free.
 pub fn work_area_at(at: NSPoint) -> Option<NSRect> {
     let screens = NSScreen::screens(MainThreadMarker::new()?);
     let screen = screens.iter().find(|s| contains(s.frame(), at))?;
     Some(screen.visibleFrame())
 }
 
-/// Whether the top of a window is on a display, where the user can reach it.
 pub fn shows_top_of(window: NSRect) -> bool {
     let top = window.origin.y + window.size.height - 1.0;
     let xs = [0.0, 0.5, 1.0].map(|part| window.origin.x + window.size.width * part);

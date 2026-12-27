@@ -39,7 +39,6 @@ fn window_choice(window: AppWindow, app: Arc<App>) -> Choice<AppWindow> {
     }
 }
 
-/// The windows of an app that no group has yet.
 pub fn open_windows(app: &Arc<App>) -> Result<Vec<Choice<AppWindow>>, String> {
     let windows = Desktop::default().ungrouped(|id| app.identity.matches(id))?;
     let windows = windows.into_iter();
@@ -67,7 +66,7 @@ pub struct Picker {
     layout: RefCell<Option<CachedLayout>>,
     entries: OnceCell<Vec<Choice<AppWindow>>>,
     scan: Option<mpsc::Receiver<Result<Found, String>>>,
-    /// Dropped with the picker, which stops the discovery thread from loading more icons.
+    /// The discovery thread stops loading icons once this is dropped.
     alive: Arc<()>,
     target_tab: Option<TabId>,
     ui: RefCell<picker_view::State>,
@@ -272,7 +271,7 @@ impl Page for Picker {
         self.ui.borrow_mut().scroll_by(&layout, -pixels);
     }
 
-    fn key(&self, key: Key, size: Size) -> bool {
+    fn try_key(&self, key: Key, size: Size) -> bool {
         match key {
             Key::Escape => {
                 self.send(UiEvent::Cancel);

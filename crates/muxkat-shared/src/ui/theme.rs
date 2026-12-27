@@ -32,7 +32,6 @@ impl Color {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Palette {
     pub is_dark: bool,
-    /// Behind the group tabs. The current tab has the color of `bg`, so it joins the frame below.
     pub title_bar: Color,
     pub bg: Color,
     pub panel: Color,

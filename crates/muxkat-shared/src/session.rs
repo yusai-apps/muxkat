@@ -44,8 +44,7 @@ impl<W> Choice<W> {
     }
 }
 
-/// Picker tiles. The windows of an app that has several lead with their own names, because the
-/// app's name can't tell them apart.
+/// The app's name can't tell several windows of one app apart, so they lead with their own names.
 pub fn entries<W>(
     choices: &[Choice<W>],
     mut icon_for: impl FnMut(&App) -> Option<IconId>,
@@ -227,7 +226,6 @@ impl<D: Platform> Session<D> {
         self.group.clear_pending();
     }
 
-    /// Puts every window back where it was, even if some of them fail.
     pub fn release_all(&mut self, platform: &D) -> Result<(), String> {
         self.cancel();
         let windows = self.group.detach_all();
@@ -235,7 +233,6 @@ impl<D: Platform> Session<D> {
         released.fold(Ok(()), Result::and)
     }
 
-    /// Fills a saved tab with the window the user just brought to the front.
     pub fn adopt(&mut self, platform: &D, id: TabId, window: D::Window) -> Result<(), String> {
         self.replace_window(platform, id, window)
     }

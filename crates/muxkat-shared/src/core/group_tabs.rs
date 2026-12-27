@@ -1,4 +1,3 @@
-/// The groups one frame shows as tabs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GroupTabs<G> {
     groups: Vec<G>,
@@ -56,14 +55,12 @@ impl<G> GroupTabs<G> {
         exists
     }
 
-    /// Adds a group in front of the one at `at` and selects it.
     pub fn insert(&mut self, at: usize, group: G) {
         let at = at.min(self.groups.len());
         self.groups.insert(at, group);
         self.current = at;
     }
 
-    /// Removing the current group selects the one that takes its place, or the last one.
     pub fn remove(&mut self, index: usize) -> Option<G> {
         if index >= self.groups.len() {
             return None;
@@ -76,9 +73,12 @@ impl<G> GroupTabs<G> {
         Some(removed)
     }
 
-    /// Moves a group to the gap in front of the one at `gap`, counted before the move.
-    pub fn move_to_gap(&mut self, from: usize, gap: usize) -> bool {
-        let to = if gap > from { gap - 1 } else { gap };
+    pub fn move_to_gap(&mut self, from: usize, gap_before_move: usize) -> bool {
+        let to = if gap_before_move > from {
+            gap_before_move - 1
+        } else {
+            gap_before_move
+        };
         if from >= self.groups.len() || to >= self.groups.len() || from == to {
             return false;
         }

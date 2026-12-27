@@ -17,7 +17,6 @@ pub const MIN_FRAME_SIZE: Size = Size {
     height: 480.0,
 };
 
-/// Where a frame without a saved position opens, with even margins around it.
 pub fn first_frame_bounds(work_area: Rect) -> Rect {
     let (dx, dy) = (
         (work_area.width / 16.0).floor(),
@@ -31,13 +30,11 @@ pub fn first_frame_bounds(work_area: Rect) -> Rect {
     )
 }
 
-/// The point of a frame that goes under the pointer when the frame opens for a dragged group.
 pub fn first_tab_grip(viewport: Size, controls: WindowControls) -> Point {
     let title = ShellLayout::new(viewport, false, controls).title_bar.title;
     GroupStripLayout::compute(title, 1).tabs[0].center()
 }
 
-/// The part of a scrollbar's track that shows which part of the content is visible.
 pub fn scroll_thumb(track: Rect, offset: f32, max_offset: f32) -> Rect {
     let height = (track.height * track.height / (track.height + max_offset)).max(24.0);
     let progress = offset.clamp(0.0, max_offset) / max_offset;

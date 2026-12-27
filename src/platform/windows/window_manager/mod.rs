@@ -23,7 +23,6 @@ pub fn needs_restore(h: HWND) -> bool {
     unsafe { IsWindowVisible(h) == 0 || IsIconic(h) != 0 }
 }
 
-/// The window of a thread that Windows is moving or resizing, or null.
 fn moving_window(thread: u32) -> HWND {
     let mut info = GUITHREADINFO {
         cbSize: size_of::<GUITHREADINFO>() as u32,

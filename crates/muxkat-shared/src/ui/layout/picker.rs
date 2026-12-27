@@ -3,7 +3,6 @@ use crate::ui::geometry::{Rect, Size};
 
 const TILE_HEIGHT: f32 = 104.0;
 const TILE_GAP: f32 = 10.0;
-/// The width of a tile and the gap after it, before tiles grow to fill the row.
 const TILE_PITCH: f32 = 158.0;
 const HEADING_HEIGHT: f32 = 36.0;
 pub const TILE_ROW_PITCH: f32 = TILE_HEIGHT + TILE_GAP;
@@ -158,7 +157,6 @@ impl PickerLayout {
         }
     }
 
-    /// Where the search field goes, which doesn't depend on what is listed.
     pub fn search_edit(size: Size, show_browse: bool) -> Rect {
         Self::new(Rect::from_size(size), show_browse, &[], 0.0).search_edit
     }

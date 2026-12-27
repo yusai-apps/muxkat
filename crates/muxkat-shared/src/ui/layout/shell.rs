@@ -2,14 +2,11 @@ use crate::ui::geometry::{Point, Rect, Size};
 
 const TITLE_BAR_HEIGHT: f32 = 44.0;
 const CAPTION_BUTTON_WIDTH: f32 = 46.0;
-/// Between the title bar and what is below it.
 pub const TITLE_BAR_GAP: f32 = 4.0;
-/// Below the content and the sidebar, and right of the content.
 pub const FRAME_MARGIN: f32 = 10.0;
 pub const ROW_GAP: f32 = 2.0;
 pub const ROW_PADDING_LEFT: f32 = 10.0;
 pub const ROW_PADDING_RIGHT: f32 = 12.0;
-/// Between the icon, the label and the shortcut of a row.
 pub const ROW_ITEM_GAP: f32 = 11.0;
 pub const NAME_HEIGHT: f32 = 17.0;
 pub const DETAIL_HEIGHT: f32 = 15.0;
@@ -26,12 +23,9 @@ pub const fn row_icon_size(compact: bool) -> f32 {
     if compact { 28.0 } else { 24.0 }
 }
 
-/// Where the buttons that minimize, maximize and close the window are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindowControls {
-    /// Muxkat draws them at the right end of the title bar.
     Drawn,
-    /// The system draws them at the left end, inside `inset_width`.
     Native { inset_width: u16 },
 }
 
@@ -46,7 +40,6 @@ pub struct CaptionButtons {
 pub struct TitleBarLayout {
     pub bounds: Rect,
     pub toggle_sidebar: Rect,
-    /// The part between the buttons.
     pub title: Rect,
     pub caption_buttons: Option<CaptionButtons>,
 }
@@ -97,9 +90,7 @@ impl TitleBarLayout {
 pub struct ShellLayout {
     pub title_bar: TitleBarLayout,
     pub sidebar: Rect,
-    /// Where the selected app's window or a page goes.
     pub content: Rect,
-    /// The settings button.
     pub settings: Rect,
 }
 

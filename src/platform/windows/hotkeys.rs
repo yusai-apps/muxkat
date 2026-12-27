@@ -18,7 +18,7 @@ fn modifier_flags(modifier: ShortcutModifier) -> u32 {
     }
 }
 
-/// Returns which shortcuts work. Another app can already own one.
+/// Another app can already own a shortcut.
 pub fn update(wanted: WantedShortcuts) -> ShortcutRegistration {
     const DIGIT_ONE: u32 = b'1' as u32;
     let controller = CONTROLLER.get();

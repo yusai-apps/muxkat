@@ -16,8 +16,7 @@ pub fn window_name<'a>(title: &'a str, app: &str) -> Option<&'a str> {
     (!name.is_empty() && !names_app(name, app)).then_some(name)
 }
 
-/// A tab or tile's heading and the smaller line under it. The window's own name leads when its app
-/// has several windows, because the app's name would not tell them apart.
+/// An app's name can't tell its windows apart, so with several of them the window's own name leads.
 pub fn window_labels<'a>(
     app: &'a str,
     title: Option<&'a str>,

@@ -1,6 +1,6 @@
 use super::{
     ax, catalog,
-    desktop::{focused_window, frontmost_pid},
+    desktop::{focused_window_of_other_app, frontmost_pid},
     dialogs, frame_window, layout,
     managed_window::{ManagedWindow, Window, is_managed},
 };
@@ -100,7 +100,7 @@ impl Platform for MacPlatform {
     fn has_focus(&self, managed: &ManagedWindow) -> bool {
         !frame_window::has_keyboard()
             && frontmost_pid() == Some(managed.window.pid)
-            && focused_window().as_ref() == Some(&managed.window)
+            && focused_window_of_other_app().as_ref() == Some(&managed.window)
     }
 
     fn activate(&self, managed: &ManagedWindow) -> Result<(), String> {

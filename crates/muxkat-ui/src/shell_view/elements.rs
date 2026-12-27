@@ -30,7 +30,6 @@ pub(super) fn symbol(symbol: Symbol, size: f32, c: Color) -> Div {
         .child(symbols::symbol(symbol, size))
 }
 
-/// The alignment of `style` is left to the parent.
 pub(super) fn text(text: impl Into<SharedString>, style: TextStyle) -> Div {
     div()
         .text_size(px(style.size))

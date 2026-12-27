@@ -40,7 +40,6 @@ pub enum Attachment<W> {
     Detached,
     Attached(W),
     Lost,
-    /// A saved tab whose app has not been used since launch.
     Saved,
 }
 
@@ -145,14 +144,12 @@ pub enum Effect<W> {
     CancelPickerIfTargeting(TabId),
 }
 
-/// The shortcuts the group in use needs, one for each of its first `count` tabs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct WantedShortcuts {
     pub count: usize,
     pub modifier: ShortcutModifier,
 }
 
-/// The shortcuts the system accepted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ShortcutRegistration {
     slots: [bool; 9],
@@ -466,7 +463,6 @@ impl<W> Group<W> {
         self.pending = None;
     }
 
-    /// Returns the window that the tab had before.
     #[must_use = "a replaced window has to be forgotten, or it can't join a group again"]
     pub fn attach(&mut self, id: TabId, window: W) -> Option<W> {
         let tab = self.tabs.iter_mut().find(|t| t.id == id)?;

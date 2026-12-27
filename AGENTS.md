@@ -47,8 +47,8 @@ maintainer asks for a review of the comments instead.
 
 `SAFETY:` comments on unsafe code and comments that tools read are also permitted.
 
-Much of the older code has doc comments that break these rules. Don't copy them, and leave them alone in code you aren't
-otherwise changing.
+The Windows and macOS code are written separately, so the traits `Platform` and `Desktop` and the list in
+`src/platform/mod.rs` keep doc comments that say what both have to do.
 
 ## Fixes
 

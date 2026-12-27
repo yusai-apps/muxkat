@@ -127,7 +127,6 @@ pub(super) fn members(manager: &WindowManager) -> Vec<HWND> {
     manager.handles().chain(apps).collect()
 }
 
-/// Merges the taskbar buttons of the apps in groups, if the user wants that.
 pub fn update_taskbar(
     previous: &WindowManager,
     current: &WindowManager,

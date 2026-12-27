@@ -16,14 +16,13 @@ pub struct GroupStripLayout {
 }
 
 impl GroupStripLayout {
-    /// `title` is the part of the title bar between its buttons.
-    pub fn compute(title: Rect, count: usize) -> Self {
-        let room = title.width - WINDOW_GRIP - ADD_SIZE - MARGIN * 2.0;
+    pub fn compute(between_buttons: Rect, count: usize) -> Self {
+        let room = between_buttons.width - WINDOW_GRIP - ADD_SIZE - MARGIN * 2.0;
         let width = (room / count.max(1) as f32).clamp(0.0, TAB_MAX_WIDTH);
-        let top = title.bottom() - TAB_HEIGHT;
-        let left = |index: usize| title.left() + MARGIN + width * index as f32;
+        let top = between_buttons.bottom() - TAB_HEIGHT;
+        let left = |index: usize| between_buttons.left() + MARGIN + width * index as f32;
         Self {
-            bounds: title,
+            bounds: between_buttons,
             tabs: (0..count)
                 .map(|i| Rect::new(left(i), top, width, TAB_HEIGHT))
                 .collect(),
@@ -40,7 +39,6 @@ impl GroupStripLayout {
         self.add.contains(point) || self.tabs.iter().any(|tab| tab.contains(point))
     }
 
-    /// The gap between tabs that a group dropped at `x` goes into.
     pub fn gap_at(&self, x: f32) -> usize {
         self.tabs.iter().filter(|tab| tab.center_x() < x).count()
     }

@@ -1,4 +1,3 @@
-//! Dragging a group's tab along the strip, into another frame or out of its frame.
 use super::{FrameHandle, controller::refresh, frames, manager};
 use crate::platform::drag::{self as mouse, Label};
 use muxkat_shared::{
@@ -14,7 +13,6 @@ struct Drag {
     over: Option<Gap<FrameHandle>>,
 }
 
-/// What a drag changes in the tabs of one frame.
 #[derive(Default)]
 pub struct Preview {
     pub dragged: Option<usize>,
@@ -58,7 +56,6 @@ pub fn gap_at(pointer: ScreenPoint) -> Option<Gap<FrameHandle>> {
     })
 }
 
-/// Follows the mouse until the pressed tab is dropped. A click, or Escape, drops nothing.
 pub fn run(
     frame: FrameHandle,
     tab: usize,
@@ -67,7 +64,7 @@ pub fn run(
 ) -> Option<DropTarget<FrameHandle>> {
     let (start, threshold) = (mouse::pointer(), mouse::threshold());
     loop {
-        if !mouse::is_button_down() || !mouse::handle_events() {
+        if !mouse::is_button_down() || mouse::handle_events().is_break() {
             return None;
         }
         let at = mouse::pointer();
@@ -91,7 +88,7 @@ pub fn run(
         if !mouse::is_button_down() {
             break Some(over.map_or(DropTarget::Desktop(at), DropTarget::Strip));
         }
-        if !mouse::handle_events() {
+        if mouse::handle_events().is_break() {
             break None;
         }
     };

@@ -31,7 +31,6 @@ pub fn normal_bounds(hwnd: HWND) -> Option<FrameBounds> {
     })
 }
 
-/// Positions a frame before it is shown. Returns the command that shows it.
 pub fn place(hwnd: HWND, frame: &Frame) -> Result<SHOW_WINDOW_CMD, String> {
     match frame.opening {
         Opening::Saved(bounds) if on_a_monitor(bounds) => {

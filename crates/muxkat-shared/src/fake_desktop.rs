@@ -1,4 +1,3 @@
-//! A desktop without real windows. Windows and frames are numbers, and every request is logged.
 use crate::{
     core::{
         app::{App, Identity},
@@ -15,7 +14,6 @@ use std::{
     sync::Arc,
 };
 
-/// A window that cannot be released.
 pub const STUCK: u32 = 666;
 
 pub const BOUNDS: FrameBounds = FrameBounds {
@@ -51,7 +49,6 @@ pub struct State {
     visible_frames: RefCell<Vec<(u32, Rc<Cell<bool>>)>>,
     pub closed_to_tray: RefCell<Vec<u32>>,
     pub minimized: RefCell<Vec<u32>>,
-    /// Dialogs and the windows they belong to.
     pub dialogs: RefCell<Vec<(u32, u32)>>,
     pub focused: Cell<Option<u32>>,
     log: RefCell<Vec<String>>,

@@ -128,7 +128,6 @@ impl ShellView {
     }
 }
 
-/// The curve that joins a tab to the frame below it, cut out by a circle of the title bar's color.
 fn flare(tab: Rect, right: bool, pal: Palette) -> Div {
     // Scales such as 125% put the tab's edge between pixels, which would show as a gap.
     let overlap = 1.0;

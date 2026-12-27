@@ -23,7 +23,6 @@ use muxkat_shared::ui::{
 };
 use std::sync::Arc;
 
-/// The tab of a dragged row, and the tab whose place it would take.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct TabMove {
     from: usize,
@@ -32,7 +31,6 @@ pub(super) struct TabMove {
 
 struct DraggedTab(usize);
 
-/// A copy of the dragged row, under the pointer.
 #[derive(Clone)]
 struct DraggedRow {
     tab: TabView,
@@ -55,8 +53,6 @@ impl Render for DraggedRow {
     }
 }
 
-/// Where a tab's row is among the children of the scrolled list, which starts with the highlight
-/// and has a heading above the closed apps.
 pub(super) fn row_child_index(slot: Slot) -> usize {
     const HIGHLIGHT: usize = 1;
     HIGHLIGHT + usize::from(slot.is_closed) + slot.position
@@ -66,7 +62,6 @@ const fn heading_height(compact: bool) -> f32 {
     if compact { 13.0 } else { 34.0 }
 }
 
-/// The distance from the top of the list.
 fn row_top(slot: Slot, compact: bool) -> f32 {
     let heading = if slot.is_closed {
         heading_height(compact) + ROW_GAP
@@ -76,7 +71,6 @@ fn row_top(slot: Slot, compact: bool) -> f32 {
     slot.position as f32 * (row_height(compact) + ROW_GAP) + heading
 }
 
-/// The tab with the row closest to `y`. Open apps and closed ones each stay among themselves.
 fn drop_target(model: &shell::View, from: usize, y: f32) -> Option<usize> {
     let compact = model.compact_sidebar;
     let is_closed = model.slot(from)?.is_closed;
@@ -286,8 +280,6 @@ fn tab_icon(tab: &TabView, image: Option<Arc<RenderImage>>, compact: bool, pal: 
         })
 }
 
-/// The line where a dragged row would go: under the row whose place it takes when it moves down,
-/// over it when it moves up.
 fn drop_line(TabMove { from, to }: TabMove, model: &shell::View, pal: Palette) -> Option<Div> {
     let compact = model.compact_sidebar;
     let row = row_top(model.slot(to)?, compact);
@@ -309,7 +301,7 @@ fn drop_line(TabMove { from, to }: TabMove, model: &shell::View, pal: Palette) -
     })
 }
 
-/// Slides to the active tab's row. It stays in the list without one, so that rows keep their index.
+/// Stays in the list without an active tab, so that rows keep their index.
 fn active_tab_highlight(model: &shell::View, pal: Palette) -> impl IntoElement {
     let compact = model.compact_sidebar;
     let slot = match model.active_row() {

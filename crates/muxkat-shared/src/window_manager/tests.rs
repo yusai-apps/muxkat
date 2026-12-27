@@ -14,7 +14,6 @@ fn app(name: &str) -> Arc<App> {
     App::from_path(name.into(), None)
 }
 
-/// Open frames numbered `FIRST`, `SECOND` and so on. Each lists its groups by their saved apps.
 fn open_frames(desktop: &FakeDesktop, frames: &[&[&[&Arc<App>]]]) -> Manager {
     let mut settings = AppSettings::default();
     settings.groups.clear();
@@ -47,7 +46,6 @@ fn bring_to_front(manager: &mut Manager, window: u32) -> Outcome {
     manager.follow_foreground().unwrap()
 }
 
-/// The groups of each frame, with the current one in brackets.
 fn shown(manager: &Manager) -> Vec<Vec<String>> {
     let names = |frame: &Frame<FakeDesktop>| {
         let sessions = frame.groups.groups().iter().enumerate();

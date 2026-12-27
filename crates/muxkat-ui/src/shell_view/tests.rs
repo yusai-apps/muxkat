@@ -40,7 +40,7 @@ impl Page for FakePage {
         self.clicks.borrow_mut().push(at);
     }
     fn scrolled(&self, _: f32, _: Size) {}
-    fn key(&self, key: Key, _: Size) -> bool {
+    fn try_key(&self, key: Key, _: Size) -> bool {
         self.keys.borrow_mut().push(key);
         matches!(key, Key::Escape | Key::Down)
     }
@@ -82,7 +82,7 @@ impl Backend for Fake {
     fn send(&self, event: Event) {
         self.events.borrow_mut().push(event);
     }
-    fn cancel(&self) -> bool {
+    fn try_cancel(&self) -> bool {
         false
     }
 }
@@ -288,7 +288,7 @@ fn a_group_is_renamed_in_its_tab_and_escape_keeps_the_old_name(cx: &mut TestAppC
         cx.run_until_parked();
         cx.simulate_input("Taxes");
         cx.simulate_keystrokes(keys);
-        assert_eq!(fake.events.take(), [Event::GroupRenamed(expected)]);
+        assert_eq!(fake.events.take(), [Event::RenameFinished(expected)]);
         fake.groups.borrow_mut().renaming = None;
         handle.refresh();
         cx.run_until_parked();

@@ -1,4 +1,3 @@
-//! What Muxkat does on every system. Everything that differs comes from `platform`.
 mod backend;
 pub mod controller;
 pub mod drag;
@@ -24,7 +23,6 @@ use std::{
 
 pub type Desktop = platform::Desktop;
 pub type FrameHandle = <Desktop as window_manager::Desktop>::Handle;
-/// A window of another app.
 pub type AppWindow = WindowOf<Desktop>;
 pub type ManagedWindow = ManagedWindowOf<Desktop>;
 pub type Session = SessionOf<Desktop>;
@@ -36,7 +34,7 @@ thread_local! {
     static FAILED: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Runs once GPUI is idle. The system can call Muxkat while GPUI is updating.
+/// The system can call Muxkat while GPUI is updating.
 pub fn with_gpui(f: impl FnOnce(&mut gpui::App) + 'static) {
     GPUI.with_borrow(|app| {
         if let Some(app) = app {
@@ -50,7 +48,7 @@ pub fn palette() -> Palette {
     theme::palette(theme.unwrap_or_default())
 }
 
-/// The menu in the taskbar's notification area or the menu bar. An `&` marks the access key.
+/// Windows takes the letter after an `&` as the access key.
 pub fn status_menu(quit: &str) -> [MenuItem<'_, Event>; 3] {
     let toggle = if manager::read(WindowManager::is_visible) {
         "&Hide groups"

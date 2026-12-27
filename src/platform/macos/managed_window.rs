@@ -1,4 +1,3 @@
-//! Windows of other apps, and what a group does with the ones it has taken in.
 use super::ax::{Element, INVALID_ELEMENT, ScreenWindow};
 use objc2::rc::Retained;
 use objc2_app_kit::NSRunningApplication;
@@ -9,7 +8,6 @@ use std::{
     sync::{Mutex, MutexGuard, PoisonError},
 };
 
-/// A window of another app.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Window {
     pub pid: i32,
@@ -21,8 +19,7 @@ struct Member {
     title: String,
 }
 
-/// The windows in all groups. Any thread may need to know them, such as the one that looks for
-/// apps to add.
+/// Any thread may need these, such as the one that looks for apps to add.
 static MEMBERS: Mutex<Vec<Member>> = Mutex::new(Vec::new());
 
 fn members() -> MutexGuard<'static, Vec<Member>> {
@@ -33,8 +30,7 @@ pub fn is_managed(window: &Element) -> bool {
     members().iter().any(|member| member.window == *window)
 }
 
-/// The title of a member is the one `update_title` found. Frames read titles whenever they draw,
-/// and an app that is busy takes long to answer.
+/// Frames read titles whenever they draw, and an app that is busy takes long to answer.
 pub fn title(window: &Window) -> String {
     let known = members()
         .iter()
@@ -43,7 +39,6 @@ pub fn title(window: &Window) -> String {
     known.unwrap_or_else(|| window.element.title())
 }
 
-/// Asks the app for the title of a member. Returns it if it is new.
 pub fn update_title(window: &Window) -> Option<String> {
     let title = window.element.title();
     let mut members = members();
@@ -64,13 +59,10 @@ fn forget(window: &Element) {
 pub struct ManagedWindow {
     pub window: Window,
     original: NSRect,
-    /// The last requested frame and what the application settled on, which differ
-    /// when the application enforces a minimum size.
+    /// An app that enforces a minimum size settles on another frame than the requested one.
     settled: Rc<Cell<Option<(NSRect, NSRect)>>>,
-    /// Whether it should be minimized, until the app reports the same. macOS animates the change
-    /// and reports the old state until that is over.
+    /// macOS animates the change and reports the old state until that is over.
     wants_minimized: Rc<Cell<Option<bool>>>,
-    /// Whether Muxkat minimized it along with the frame, and nothing restored it since.
     put_away: Rc<Cell<bool>>,
 }
 
@@ -153,8 +145,7 @@ impl ManagedWindow {
         self.set_minimized(false);
     }
 
-    /// Whether the user or the app moved the window since it was placed. An app that is too busy to
-    /// answer has not.
+    /// An app that is too busy to answer doesn't count as moved.
     pub fn has_moved(&self) -> bool {
         self.settled
             .get()
@@ -186,8 +177,7 @@ impl ManagedWindow {
         Ok(())
     }
 
-    /// Keeps up with a moving frame. Every request waits for the application, so this sends
-    /// only the position and leaves checking the result to the next `place`.
+    /// Every request waits for the app, so checking the result is left to the next `place`.
     pub fn follow(&self, wanted: NSRect) {
         let Some((from, mut frame)) = self.settled.get().filter(|(f, _)| f.size == wanted.size)
         else {
@@ -217,7 +207,6 @@ impl ManagedWindow {
         Ok(())
     }
 
-    /// Gives the window back and puts it where it was before `bind`.
     pub fn release(self) {
         if self.live() {
             // macOS limits the size to the display the window is on, so it has to get there first.

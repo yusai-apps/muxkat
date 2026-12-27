@@ -20,7 +20,6 @@ use std::{rc::Rc, time::Duration};
 const WHEEL_LINE: f32 = 16.0;
 
 impl ShellView {
-    /// The panel behind the selected app's window, with a page or a message on it.
     pub(super) fn content(
         &self,
         bounds: Rect,

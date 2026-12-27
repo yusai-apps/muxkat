@@ -1,5 +1,3 @@
-//! Muxkat's part that belongs to no frame: a hidden window that receives shortcuts, clicks on the
-//! tray icon and wake-ups.
 use super::{
     catalog::Apartment,
     dialogs, menus, tray,
@@ -116,7 +114,6 @@ pub fn wake() {
     }
 }
 
-/// Returns what the discovery thread calls when it has found something.
 pub fn catalog_notifier() -> impl Fn() + Send + 'static {
     // A window handle is a raw pointer, so it crosses to the thread as an integer.
     let controller = CONTROLLER.get() as usize;
@@ -131,7 +128,7 @@ fn open_tray_menu(controller: HWND) {
         SetForegroundWindow(controller);
     }
     let quit = format!("E&xit {}", branding::APP_NAME);
-    let chosen = menus::show(controller, &crate::app::status_menu(&quit));
+    let chosen = menus::choose_at_pointer(controller, &crate::app::status_menu(&quit));
     // The shell needs a queued message after dismissal so the next menu stays open.
     unsafe {
         PostMessageW(controller, WM_NULL, 0, 0);

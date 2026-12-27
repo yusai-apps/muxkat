@@ -1,8 +1,6 @@
-//! Muxkat's part that belongs to no frame: wake-ups, notifications from macOS, the menu bar and a
-//! regular look at the apps in groups.
 use super::{
     ax, catalog,
-    desktop::focused_window,
+    desktop::focused_window_of_other_app,
     frame_window, hotkeys, layout,
     managed_window::{self, ManagedWindow, Window},
     menus,
@@ -47,7 +45,6 @@ unsafe impl Sync for Wake {}
 static WAKE: OnceLock<Wake> = OnceLock::new();
 static CATALOG_CHANGED: AtomicBool = AtomicBool::new(false);
 
-/// Stops waking the event loop when it is dropped.
 pub struct WakeUps;
 
 impl Drop for WakeUps {
@@ -97,7 +94,6 @@ pub fn wake() {
     }
 }
 
-/// Returns what the discovery thread calls when it has found something.
 pub fn catalog_notifier() -> impl Fn() + Send + 'static {
     || {
         CATALOG_CHANGED.store(true, Ordering::Release);
@@ -116,11 +112,9 @@ struct Running {
     status: Retained<NSStatusItem>,
 }
 
-/// What the last look found, so that only changes are reported.
 #[derive(Default)]
 struct Seen {
     focused: Option<Window>,
-    /// `None` while no tab waits for a window.
     awaited: Option<Vec<Window>>,
 }
 
@@ -130,7 +124,6 @@ thread_local! {
     static STATUS_ACTIONS: RefCell<Vec<Event>> = const { RefCell::new(Vec::new()) };
 }
 
-/// The frame that a notification is about.
 fn frame_of(notification: &NSNotification) -> Option<frame_window::Handle> {
     let window = notification.object()?.downcast::<NSWindow>().ok()?;
     let h = Retained::as_ptr(&window).cast_mut();
@@ -359,10 +352,8 @@ pub fn stop() {
     }
 }
 
-/// Looks for closed windows, new ones and new titles, and where the selected window is. An
-/// `AXObserver` for each app could report most of this, but Muxkat doesn't use one yet.
+/// macOS doesn't report any of this without an `AXObserver` for each app.
 fn look_at_apps() {
-    // Leave windows alone while the user is dragging one.
     if frame_window::is_moving_frame() || NSEvent::pressedMouseButtons() != 0 {
         return;
     }
@@ -398,9 +389,9 @@ fn check_selected(h: frame_window::Handle, selected: &ManagedWindow) {
     }
 }
 
-/// Notices a switch between two windows of one app, which doesn't activate another app.
+/// A switch between two windows of one app doesn't activate another app, so no notification comes.
 fn report_focus() {
-    let focused = focused_window();
+    let focused = focused_window_of_other_app();
     let changed = SEEN.with_borrow_mut(|seen| {
         let changed = seen.focused != focused;
         seen.focused = focused;
@@ -411,8 +402,6 @@ fn report_focus() {
     }
 }
 
-/// Reports windows that opened since the last look. Ones that were open before a tab began to wait
-/// only count if the tab launched their app.
 fn report_awaited_windows(manager: &WindowManager) {
     if !manager.awaits_window() {
         SEEN.with_borrow_mut(|seen| seen.awaited = None);

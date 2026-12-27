@@ -59,11 +59,9 @@ pub enum Symbol {
     Groups,
 }
 
-/// Names an app icon that the platform has loaded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct IconId(pub u64);
 
-/// What pages draw on. GPUI implements it, and so does a recorder for tests.
 pub trait Canvas {
     fn fill_rect(&mut self, rect: Rect, color: Color);
     fn fill_rounded_rect(&mut self, rect: Rect, radius: f32, color: Color);
@@ -107,7 +105,6 @@ pub enum DrawOp {
     PopClip,
 }
 
-/// Records what a page draws, for tests.
 #[derive(Debug, Default)]
 pub struct RecordingCanvas {
     pub ops: Vec<DrawOp>,

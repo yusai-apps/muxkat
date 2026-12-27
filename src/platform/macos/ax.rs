@@ -1,4 +1,3 @@
-//! Accessibility API access to windows owned by other applications.
 use objc2::{rc::Retained, runtime::AnyObject};
 use objc2_app_kit::{NSApplicationActivationPolicy, NSRunningApplication, NSWorkspace};
 use objc2_foundation::{
@@ -7,7 +6,7 @@ use objc2_foundation::{
 use std::ffi::c_void;
 
 pub type AxError = i32;
-/// The window is closed.
+/// What macOS returns for a window that is closed.
 pub const INVALID_ELEMENT: AxError = -25202;
 const POINT: u32 = 1;
 const SIZE: u32 = 2;
@@ -144,12 +143,10 @@ impl Element {
             && !self.flag("AXFullScreen")
     }
 
-    /// Puts a window in front of the others of its app.
     pub fn raise(&self) {
         unsafe { AXUIElementPerformAction(&*self.0, ns_string!("AXRaise")) };
     }
 
-    /// The window that a sheet belongs to.
     pub fn sheet_owner(&self) -> Option<Self> {
         (self.string("AXRole").as_deref() == Some("AXSheet"))
             .then(|| self.get("AXParent").ok().map(Self))
@@ -157,7 +154,6 @@ impl Element {
     }
 }
 
-/// Every window of an app, also the minimized ones.
 pub fn all_windows(pid: i32) -> Vec<Element> {
     let Some(list) = Element::application(pid)
         .and_then(|app| app.get("AXWindows").ok())
@@ -168,8 +164,7 @@ pub fn all_windows(pid: i32) -> Vec<Element> {
     list.iter().map(Element).collect()
 }
 
-/// Standard windows on the current desktop. Full-screen windows live on their own desktop, and
-/// macOS calls a minimized window a dialog.
+/// Full-screen windows live on their own desktop, and macOS calls a minimized window a dialog.
 pub fn windows(pid: i32) -> Vec<Element> {
     all_windows(pid)
         .into_iter()
@@ -203,7 +198,7 @@ pub struct ScreenWindow {
     pub frame: NSRect,
 }
 
-/// Normal-level windows currently on screen, front to back.
+/// macOS lists the windows front to back.
 pub fn screen_windows() -> Vec<ScreenWindow> {
     const ON_SCREEN_EXCLUDING_DESKTOP: u32 = 1 | 1 << 4;
     let Some(list) =

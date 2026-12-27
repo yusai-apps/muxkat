@@ -29,8 +29,7 @@ use muxkat_shared::ui::{
 };
 use std::rc::Rc;
 
-/// Reaches the frame from anywhere on the UI thread, including inside window procedures, where
-/// updating GPUI directly could hit a borrow that is already in progress.
+/// Updating GPUI directly from a window procedure could hit a borrow that is already in progress.
 #[derive(Clone)]
 pub struct Handle(mpsc::UnboundedSender<()>);
 
@@ -173,7 +172,7 @@ impl ShellView {
 
     fn finish_rename(&mut self, name: Option<String>) {
         self.renaming = None;
-        self.backend.send(Event::GroupRenamed(name));
+        self.backend.send(Event::RenameFinished(name));
     }
 
     fn key(&mut self, event: &KeystrokeEvent, window: &Window, cx: &mut Context<Self>) -> bool {
@@ -200,11 +199,11 @@ impl ShellView {
             },
         };
         let used = match self.backend.page() {
-            Some(page) => page.key(
+            Some(page) => page.try_key(
                 key,
                 shell_layout(window, &self.backend.shell()).content.size(),
             ),
-            None => key == Key::Escape && self.backend.cancel(),
+            None => key == Key::Escape && self.backend.try_cancel(),
         };
         if used {
             cx.notify();

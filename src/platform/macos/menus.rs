@@ -54,7 +54,6 @@ pub fn item(
     item
 }
 
-/// Adds the items to a menu. Each one is tagged with its index.
 pub fn fill<A>(menu: &NSMenu, items: &[MenuItem<A>], target: &AnyObject, action: Sel) {
     let mtm = menu.mtm();
     menu.setAutoenablesItems(false);
@@ -71,8 +70,7 @@ pub fn fill<A>(menu: &NSMenu, items: &[MenuItem<A>], target: &AnyObject, action:
     }
 }
 
-/// Shows a menu at the pointer. Returns the chosen action, or `None` if the user dismissed it.
-pub fn show<A: Clone>(_: Handle, items: &[MenuItem<A>]) -> Result<Option<A>, String> {
+pub fn choose_at_pointer<A: Clone>(_: Handle, items: &[MenuItem<A>]) -> Result<Option<A>, String> {
     let mtm = MainThreadMarker::new().ok_or("Menus belong to the main thread.")?;
     let (menu, choice) = (NSMenu::new(mtm), Choice::new(mtm));
     fill(&menu, items, &choice, sel!(choose:));

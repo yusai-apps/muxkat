@@ -16,8 +16,10 @@ impl Drop for Menu {
     }
 }
 
-/// Shows a menu at the pointer. Returns the chosen action, or `None` if the user dismissed it.
-pub fn show<A: Clone>(owner: HWND, items: &[MenuItem<A>]) -> Result<Option<A>, String> {
+pub fn choose_at_pointer<A: Clone>(
+    owner: HWND,
+    items: &[MenuItem<A>],
+) -> Result<Option<A>, String> {
     let menu = Menu(unsafe { CreatePopupMenu() });
     if menu.0.is_null() {
         return Err(last_error());

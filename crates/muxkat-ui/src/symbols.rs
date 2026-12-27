@@ -1,8 +1,6 @@
-//! Draws symbols with the icon font of Windows, or with the shapes below where there is none.
 use gpui::{App, Bounds, IntoElement, Pixels, Rgba, Styled, Window, canvas, px};
 use muxkat_shared::ui::rendering::Symbol;
 
-/// Takes the text color of the element around it.
 pub fn symbol(symbol: Symbol, size: f32) -> impl IntoElement {
     canvas(
         |_, _, _| (),
@@ -15,7 +13,6 @@ pub fn symbol(symbol: Symbol, size: f32) -> impl IntoElement {
     .size(px(size))
 }
 
-/// Draws a symbol in the middle of `bounds`.
 #[cfg(windows)]
 pub fn paint_symbol(
     symbol: Symbol,
@@ -44,7 +41,6 @@ pub fn paint_symbol(
     let _ = line.paint(origin, bounds.size.height, align, None, window, cx);
 }
 
-/// Draws a symbol in the middle of `bounds`.
 #[cfg(not(windows))]
 pub fn paint_symbol(
     symbol: Symbol,
@@ -72,7 +68,6 @@ pub fn paint_symbol(
         Symbol::DefaultApp => ("app", "M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3"),
         Symbol::Groups => ("groups", "M1.5 2.5h13v11h-13zM1.5 6h13M6.5 2.5v3.5"),
     };
-    // One thickness on screen, whatever the size of the symbol.
     let stroke = 16.0 * 1.2 / size;
     let svg = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="{shape}" fill="none" stroke="#000" stroke-width="{stroke}" stroke-linecap="round" stroke-linejoin="round"/></svg>"##

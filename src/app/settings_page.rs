@@ -96,7 +96,7 @@ impl Page for SettingsPage {
         Self::with_ui(|ui| ui.scroll_by(-pixels));
     }
 
-    fn key(&self, key: Key, _: Size) -> bool {
+    fn try_key(&self, key: Key, _: Size) -> bool {
         let outcome = PAGE.with_borrow_mut(|slot| {
             slot.as_mut()
                 .map_or(settings_page::KeyOutcome::None, |page| {
@@ -113,8 +113,7 @@ impl Page for SettingsPage {
     }
 }
 
-/// Returns the settings if the action changed them.
-pub fn handle_action(
+pub fn apply_and_save(
     frame: FrameHandle,
     action: settings_page::Message,
 ) -> Result<Option<AppSettings>, String> {
@@ -153,12 +152,12 @@ mod tests {
         open(settings::Store::in_memory(), AppSettings::default());
         let frame: FrameHandle = std::ptr::null_mut();
         let page = SettingsPage(frame);
-        assert!(page.key(Key::Escape, Size::default()));
+        assert!(page.try_key(Key::Escape, Size::default()));
         assert_eq!(
             events::take_posted(),
             Some(Event::Ui(frame, UiEvent::Cancel))
         );
         close_if_open();
-        assert!(!page.key(Key::Escape, Size::default()));
+        assert!(!page.try_key(Key::Escape, Size::default()));
     }
 }

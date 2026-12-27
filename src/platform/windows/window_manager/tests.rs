@@ -133,7 +133,6 @@ fn create_frame(x: i32) -> HWND {
     create_window(frame_class(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, x)
 }
 
-/// Sessions of groups that share settings. Each group has the named apps saved.
 fn saved_groups(groups: &[&[Arc<App>]]) -> Vec<Session> {
     let mut settings = settings::AppSettings::default();
     let store = settings::Store::in_memory();
@@ -151,7 +150,6 @@ fn saved_groups(groups: &[&[Arc<App>]]) -> Vec<Session> {
     ids.into_iter().map(|id| Session::new(group(id))).collect()
 }
 
-/// Adds a tab for a window and selects it.
 fn attach(session: &mut Session, target: ManagedWindow) -> TabId {
     let id = session
         .group
@@ -323,18 +321,18 @@ fn picker_filters_windows_and_installed_apps() {
     );
     assert_eq!(chosen(), None);
 
-    assert!(!page.key(Key::Left, panel) && !page.key(Key::Right, panel));
-    assert!(!page.key(Key::Digit(1), panel));
-    assert!(page.key(Key::Down, panel));
+    assert!(!page.try_key(Key::Left, panel) && !page.try_key(Key::Right, panel));
+    assert!(!page.try_key(Key::Digit(1), panel));
+    assert!(page.try_key(Key::Down, panel));
     let (same_model, same_layout) = page.view_and_layout(panel);
     assert!(Rc::ptr_eq(&model, &same_model));
     assert!(Rc::ptr_eq(&layout, &same_layout));
-    assert!(page.key(Key::Down, panel));
+    assert!(page.try_key(Key::Down, panel));
     assert!(
-        page.key(Key::Right, panel),
+        page.try_key(Key::Right, panel),
         "arrows move the highlight once there is one"
     );
-    assert!(page.key(Key::Enter, panel));
+    assert!(page.try_key(Key::Enter, panel));
     assert_eq!(chosen(), Some(2));
 
     for (query, expected) in [
@@ -344,10 +342,10 @@ fn picker_filters_windows_and_installed_apps() {
         ("unknown", None),
     ] {
         page.query_changed(query);
-        page.key(Key::Enter, panel);
+        page.try_key(Key::Enter, panel);
         assert_eq!(chosen(), expected, "{query}");
     }
-    assert!(page.key(Key::Escape, panel));
+    assert!(page.try_key(Key::Escape, panel));
     assert!(matches!(take_posted(), Some(Event::Ui(_, UiEvent::Cancel))));
 }
 
@@ -606,7 +604,6 @@ fn picker_target_survives_tab_reordering_and_invalidates_on_removal() {
         let id_a = session.group.add_tab(app_a.clone()).unwrap();
         let id_b = session.group.add_tab(app_b.clone()).unwrap();
 
-        // Open a replace-target picker pointing at id_a (initially at index 0), then reorder tabs underneath.
         let page = Rc::new(Picker::windows(
             frame,
             id_a,
@@ -618,7 +615,6 @@ fn picker_target_survives_tab_reordering_and_invalidates_on_removal() {
         assert_eq!(session.group.tab_index(id_b), Some(0));
         assert_eq!(session.screen.picker().unwrap().target_tab(), Some(id_a));
 
-        // Removing the picker's target tab invalidates the picker safely without touching id_b.
         assert!(session.group.remove_tab(id_a).unwrap().is_some());
         let err = session
             .add(&Win32Platform(frame), Choice::installed(app_a))

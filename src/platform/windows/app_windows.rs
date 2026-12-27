@@ -1,4 +1,3 @@
-//! The windows of other apps.
 use super::{win32::check, window_manager::managed_window::tag};
 use muxkat_shared::core::app::Identity;
 use windows_sys::Win32::{
@@ -36,7 +35,6 @@ pub fn window_title(h: &HWND) -> String {
     String::from_utf16_lossy(&buf[..n as usize])
 }
 
-/// Whether the window is one the user would switch to and no group has it yet.
 pub fn is_groupable(h: HWND) -> bool {
     unsafe {
         let mut cloaked = 0u32;
@@ -59,7 +57,6 @@ fn is_own(window: HWND) -> bool {
     process == std::process::id()
 }
 
-/// Windows of other apps that no group has yet.
 pub fn ungrouped(wanted: impl Fn(&Identity) -> bool) -> Result<Vec<(HWND, Identity)>, String> {
     unsafe extern "system" fn collect(h: HWND, found: LPARAM) -> i32 {
         if is_groupable(h) && !is_own(h) {

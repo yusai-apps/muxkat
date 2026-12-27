@@ -9,15 +9,8 @@ pub enum ConnectOutcome<C> {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum WindowOpenedOutcome<W> {
-    /// The tab that waited for the window. `replaced` is the window it had before.
-    Activate {
-        id: TabId,
-        replaced: Option<W>,
-    },
-    /// A tab whose window had closed got a new one.
-    Rebound {
-        replaced: Option<W>,
-    },
+    Activate { id: TabId, replaced: Option<W> },
+    Rebound { replaced: Option<W> },
     Ignored,
 }
 

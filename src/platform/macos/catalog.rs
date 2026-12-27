@@ -1,4 +1,3 @@
-//! Installed applications and the open windows that can join a group.
 use super::{
     ax,
     managed_window::{self, Window},
@@ -12,7 +11,7 @@ use std::{
     sync::Arc,
 };
 
-/// Frees what the Cocoa calls of the scan leave behind, which only the main thread does by itself.
+/// Cocoa leaves objects behind that only the main thread frees by itself.
 pub fn run_scan(scan: impl FnOnce()) -> Result<(), String> {
     autoreleasepool(|_| scan());
     Ok(())
@@ -102,7 +101,6 @@ pub fn identity_of(pid: i32) -> Option<Identity> {
     NSRunningApplication::runningApplicationWithProcessIdentifier(pid).map(|app| identity(&app))
 }
 
-/// The windows of the apps that `wanted` accepts, without the ones that are in a group.
 pub fn ungrouped(wanted: impl Fn(&Identity) -> bool) -> Vec<(Window, Identity)> {
     let mut found = Vec::new();
     for app in ax::running_apps() {

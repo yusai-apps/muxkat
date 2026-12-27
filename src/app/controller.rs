@@ -1,4 +1,3 @@
-//! Handles events one at a time against a copy of the window manager, then publishes the result.
 use super::{
     AppWindow, Frame, FrameHandle, WindowManager, drag,
     events::{self, Event, UiEvent},
@@ -26,7 +25,6 @@ pub fn refresh(frame: FrameHandle) {
     });
 }
 
-/// Redraws the sidebars that name a tab by a title its window no longer has.
 pub fn window_renamed(window: &AppWindow, title: &str) {
     manager::read(|manager| {
         let frames = manager.frames.iter();
@@ -88,7 +86,7 @@ fn open_tab_menu(
     let Some(id) = session.group.tab_id_at(index) else {
         return Ok(Outcome::Unchanged);
     };
-    let action = menus::show(frame, &session.group.tab_menu(id))?;
+    let action = menus::choose_at_pointer(frame, &session.group.tab_menu(id))?;
     let message = action.and_then(|action| session.group.tab_menu_message(id, action));
     match message {
         Some(message) => manager.update(frame, message).map(|()| Outcome::Changed),
@@ -101,7 +99,7 @@ fn open_group_menu(
     manager: &mut WindowManager,
     index: usize,
 ) -> Result<Outcome, String> {
-    match menus::show(frame, &manager.group_menu(frame))? {
+    match menus::choose_at_pointer(frame, &manager.group_menu(frame))? {
         Some(action) => manager
             .choose_from_group_menu(frame, index, action, platform::drag::pointer())
             .map(|()| Outcome::Changed),
@@ -141,7 +139,6 @@ pub fn open_new_frames(manager: &WindowManager) {
     }
 }
 
-/// Makes a changed copy the current window manager and brings the screen in line with it.
 fn publish(previous: &WindowManager, mut manager: WindowManager) -> Result<(), String> {
     let (closed, mut result) = manager.settle(previous);
     let shortcuts = manager.wanted_shortcuts();
@@ -180,7 +177,6 @@ fn publish(previous: &WindowManager, mut manager: WindowManager) -> Result<(), S
     result.and(taskbar)
 }
 
-/// Hands the results of an app scan to the pages that wait for one.
 fn receive_catalog(manager: &mut WindowManager) -> Result<(), String> {
     let mut result = Ok(());
     let frames = manager.frames.iter_mut();
@@ -207,14 +203,14 @@ fn handle_ui_event(
             manager.select_group(frame, index)?;
             events::post(Event::Ui(frame, UiEvent::DragGroup(index)));
         }
-        UiEvent::Frame(Ui::GroupRenamed(name)) => manager.rename_group(frame, name)?,
+        UiEvent::Frame(Ui::RenameFinished(name)) => manager.rename_group(frame, name)?,
         UiEvent::Frame(Ui::Background) => manager.focus_selected(frame)?,
         UiEvent::DragGroup(index) => return drag_group(frame, manager, index),
         UiEvent::Picker(message) => manager.with_current_group(frame, |platform, session| {
             session.handle_picker(platform, message)
         })?,
         UiEvent::Settings(message) => {
-            return match settings_page::handle_action(frame, message)? {
+            return match settings_page::apply_and_save(frame, message)? {
                 Some(settings) => manager
                     .apply_settings(frame, &settings)
                     .map(|()| Outcome::Changed),
@@ -301,7 +297,7 @@ fn closes_the_last_frame(event: &Event, manager: &WindowManager) -> bool {
 /// change waits.
 pub(super) fn dispatch(event: Event) {
     if HANDLING.replace(true) {
-        if !event.is_input() {
+        if !event.is_user_request() {
             events::hold(event);
         }
         return;
@@ -355,8 +351,8 @@ fn shut_down(mut manager: WindowManager) {
     with_gpui(|cx| cx.quit());
 }
 
-/// Does what is left of `shut_down` when the system ends the app without closing its frames. The
-/// process is about to end, so an error has nowhere to go.
+/// The system can end the app without closing its frames. The process is about to end then, so an
+/// error has nowhere to go.
 pub(super) fn finish_before_exit() {
     let mut manager = manager::snapshot();
     let _ = manager.save_frames();

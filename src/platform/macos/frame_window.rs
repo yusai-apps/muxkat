@@ -1,4 +1,3 @@
-//! The AppKit side of a frame. GPUI creates the window, and this adds the rules GPUI doesn't know.
 use super::{
     drag::is_button_down,
     layout, screen,
@@ -36,7 +35,6 @@ use std::{
 
 pub type Handle = *mut NSWindow;
 
-/// Room for the close, minimize and zoom buttons that macOS draws.
 pub const CONTROLS: WindowControls = WindowControls::Native { inset_width: 72 };
 const FRAME_TIME: Duration = Duration::from_nanos(1_000_000_000 / 60);
 
@@ -44,7 +42,6 @@ thread_local! {
     static MOVING: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Whether the user is moving or resizing a frame.
 pub fn is_moving_frame() -> bool {
     MOVING.get()
 }
@@ -53,7 +50,6 @@ pub fn set_moving_frame(moving: bool) {
     MOVING.set(moving);
 }
 
-/// Runs `f` with the window of a frame that is still open.
 pub fn with<T>(h: Handle, f: impl FnOnce(&NSWindow) -> T) -> Option<T> {
     let app = NSApplication::sharedApplication(MainThreadMarker::new()?);
     let windows = app.windows();
@@ -72,7 +68,6 @@ pub fn options() -> WindowOptions {
     }
 }
 
-/// The view that GPUI draws a window in.
 fn view_of(window: &Window) -> Result<&NSView, String> {
     let raw = HasWindowHandle::window_handle(window).map_err(|e| e.to_string())?;
     match raw.as_raw() {
@@ -168,19 +163,17 @@ pub fn focus(h: Handle) {
     });
 }
 
-/// Whether a window of Muxkat gets the keyboard. Its panels can while another app is the active one.
+/// A panel of Muxkat can have the keyboard while another app is the active one.
 pub fn has_keyboard() -> bool {
     MainThreadMarker::new()
         .is_some_and(|mtm| NSApplication::sharedApplication(mtm).keyWindow().is_some())
 }
 
-/// Gives a frame the keyboard and leaves the active app in front.
 pub fn take_keyboard(h: Handle) {
     with(h, |window| window.makeKeyWindow());
 }
 
-/// Lets an app that is brought forward next take the keyboard. macOS only takes it from Muxkat
-/// when Muxkat stops being the active app.
+/// macOS only takes the keyboard from Muxkat when Muxkat stops being the active app.
 pub fn give_up_keyboard() {
     if has_keyboard()
         && let Some(mtm) = MainThreadMarker::new()
@@ -247,8 +240,7 @@ pub fn lay_out(h: Handle, frame: &Frame) -> Result<(), String> {
     Ok(())
 }
 
-/// The colors of what macOS draws. A frame without an appearance follows the system, and GPUI hears
-/// when that changes.
+/// A frame without an appearance follows the system, and GPUI hears when that changes.
 pub fn apply_theme(h: Handle, palette: Palette, follows_system: bool) {
     let appearance = theme::appearance(palette).filter(|_| !follows_system);
     with(h, |window| {
@@ -258,7 +250,6 @@ pub fn apply_theme(h: Handle, palette: Palette, follows_system: bool) {
     });
 }
 
-/// The class that GPUI gives the views of its windows.
 static GPUI_VIEW: OnceLock<&'static AnyClass> = OnceLock::new();
 
 fn frame_view_class(base: &'static AnyClass) -> &'static AnyClass {
@@ -304,7 +295,6 @@ extern "C-unwind" fn delays_ordering(_: &NSView, _: Sel, _: &NSEvent) -> Bool {
     Bool::YES
 }
 
-/// A click on a frame leaves the keyboard with the app it shows.
 extern "C-unwind" fn needs_keyboard(view: &NSView, _: Sel) -> Bool {
     Bool::new(window_of(view).is_some_and(|(h, _)| !shows_app(h)))
 }
@@ -341,7 +331,6 @@ extern "C-unwind" fn mouse_down(view: &NSView, _: Sel, event: &NSEvent) {
     }
 }
 
-/// Waits for the next drag or release for as long as one display frame.
 fn next_drag(mtm: MainThreadMarker) -> Option<Retained<NSEvent>> {
     NSApplication::sharedApplication(mtm).nextEventMatchingMask_untilDate_inMode_dequeue(
         NSEventMask::LeftMouseDragged | NSEventMask::LeftMouseUp,
@@ -353,7 +342,6 @@ fn next_drag(mtm: MainThreadMarker) -> Option<Retained<NSEvent>> {
     )
 }
 
-/// Whether the pointer moves before the button is released.
 fn drags(mtm: MainThreadMarker) -> bool {
     loop {
         match next_drag(mtm).map(|event| event.r#type()) {
@@ -365,13 +353,13 @@ fn drags(mtm: MainThreadMarker) -> bool {
     }
 }
 
-/// Moves the frame with the pointer until the button is released. The system's own window drag
-/// would keep the frame over the selected app for as long as the button is down.
+/// The system's own window drag would keep the frame over the selected app for as long as the
+/// button is down.
 ///
 /// The app shows a move one display frame after it is asked to, so it is sent ahead and the frame
 /// follows on the next event. Otherwise the two visibly drift apart.
 ///
-/// `hold` is where the frame was pressed. The pointer has already left that point.
+/// The pointer has already left `hold`, the point where the frame was pressed.
 fn move_frame(h: Handle, window: &NSWindow, hold: NSPoint) {
     let frame = manager::read(|manager| manager.frame(h).cloned());
     let selected = frame.as_ref().and_then(Frame::live_selected);

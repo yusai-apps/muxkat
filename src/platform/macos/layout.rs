@@ -1,17 +1,14 @@
-//! Keeps the apps of a frame inside it, and the frame right behind the selected one. The frame
-//! covers the other apps that way.
+//! The frame has to be right behind the selected app, because that covers the other ones.
 use super::{ax, desktop::frontmost_pid, frame_window, managed_window::ManagedWindow, screen};
 use crate::app::{Frame, frames};
 use objc2_app_kit::{NSWindow, NSWindowOrderingMode};
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
-/// Where the apps of a frame go, measured from the top left of the main display.
 pub fn area(h: *mut NSWindow) -> Option<NSRect> {
     let frame = frame_window::with(h, |window| window.frame())?;
     Some(area_at(h, frame))
 }
 
-/// The same once the frame is at `frame`, in Cocoa's coordinates.
 pub fn area_at(h: *mut NSWindow, frame: NSRect) -> NSRect {
     let (frame, content) = (screen::flip(frame), frames::layout(h).content);
     NSRect::new(
@@ -83,7 +80,6 @@ pub fn stack_behind(h: *mut NSWindow, selected: &ManagedWindow) {
     }
 }
 
-/// Shows a frame without taking the keyboard from its app.
 pub fn show_behind(h: *mut NSWindow, selected: Option<&ManagedWindow>) {
     frame_window::with(h, |window| {
         if window.isMiniaturized() {

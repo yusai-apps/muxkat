@@ -179,7 +179,6 @@ enum StoreBackend {
 }
 
 impl Store {
-    /// The app's folder in the user's app data, or the one that `MUXKAT_DATA_DIR` names.
     pub fn in_app_data(app_data: &Path) -> Self {
         let dir = std::env::var_os("MUXKAT_DATA_DIR").map(PathBuf::from);
         Self::in_dir(dir.unwrap_or_else(|| app_data.join(branding::APP_NAME)))
@@ -289,7 +288,6 @@ impl AppSettings {
         self.groups.iter_mut().find(|group| &group.id == id)
     }
 
-    /// The frames to open at launch. Without saved ones, one frame shows every group.
     pub fn frames_to_open(&self) -> Vec<SavedFrame> {
         let mut seen = Vec::new();
         let frames: Vec<_> = self

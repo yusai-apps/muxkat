@@ -62,7 +62,7 @@ const OPTION: u32 = 0x800;
 const CONTROL: u32 = 0x1000;
 const SIGNATURE: u32 = u32::from_be_bytes(*b"MUXK");
 const ESCAPE: u32 = 53;
-/// The identifier reported when Escape is pressed. Digits report their index.
+/// Digits report their index, so this is the first number they leave free.
 const ESCAPE_ID: usize = DIGITS.len();
 // Virtual key codes for the 1 to 9 number row.
 const DIGITS: [u32; ShortcutRegistration::SLOT_COUNT] = [18, 19, 20, 21, 23, 22, 26, 28, 25];
@@ -137,7 +137,7 @@ fn add(code: u32, modifiers: u32, id: usize) -> Option<*mut c_void> {
     (status == 0).then_some(key)
 }
 
-/// Takes Escape from the focused app, which keeps keyboard focus while the frame is clicked.
+/// The focused app keeps the keyboard while the frame is clicked, so it would get Escape.
 pub fn capture_escape(on: bool) {
     ESCAPE_PRESSED.set(false);
     match ESCAPE_KEY.take() {
@@ -153,7 +153,7 @@ pub fn escape_pressed() -> bool {
     ESCAPE_PRESSED.get()
 }
 
-/// Returns which shortcuts work. Another app can already own one.
+/// Another app can already own a shortcut.
 pub fn update(wanted: WantedShortcuts) -> ShortcutRegistration {
     let modifiers = match wanted.modifier {
         ShortcutModifier::Alt => OPTION,

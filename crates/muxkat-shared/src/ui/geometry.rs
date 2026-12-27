@@ -22,7 +22,6 @@ impl Size {
     }
 }
 
-/// Axis-aligned rectangle in logical display units (points / device-independent pixels).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Rect {
     pub x: f32,
@@ -118,7 +117,7 @@ impl Rect {
     }
 }
 
-/// How many physical pixels Windows uses for a logical one. macOS works in logical units.
+/// macOS works in logical units, so only Windows needs this.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScaleFactor(f32);
 

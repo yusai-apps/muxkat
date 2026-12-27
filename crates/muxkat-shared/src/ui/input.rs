@@ -16,7 +16,6 @@ pub enum CursorKind {
     Pointer,
 }
 
-/// What moving the pointer leads to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Hover {
     pub cursor: CursorKind,

@@ -1,4 +1,3 @@
-//! The Win32 side of a frame. GPUI creates the window, and this adds the rules GPUI doesn't know.
 use super::{
     metrics::{
         LARGE_ICON, SMALL_ICON, client_size_logical, load_resource_icon, rect_to_win32,
@@ -65,7 +64,6 @@ pub fn show_first(h: HWND, frame: &Frame) -> Result<(), String> {
     Ok(())
 }
 
-/// Lets GPUI close a window that no longer belongs to a frame.
 pub fn close(h: HWND) {
     hide(h);
     unsafe {
@@ -143,8 +141,6 @@ fn hit_test(h: HWND, screen: LPARAM) -> LRESULT {
     }) as LRESULT
 }
 
-/// Whether a `WM_SETTINGCHANGE` is about the named setting.
-///
 /// # Safety
 /// `l` is the parameter of a `WM_SETTINGCHANGE` that is being handled.
 unsafe fn names_setting(l: LPARAM, name: &str) -> bool {

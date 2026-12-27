@@ -1,4 +1,3 @@
-//! What a frame's view reads and sends.
 use super::{
     AppWindow, Desktop, Frame, ManagedWindow, Session, drag,
     events::{self, Event, UiEvent},
@@ -117,7 +116,7 @@ impl Backend for FrameBackend {
         self.post(UiEvent::Frame(event));
     }
 
-    fn cancel(&self) -> bool {
+    fn try_cancel(&self) -> bool {
         let can_cancel = self.read(|w| w.groups.current().is_some_and(Session::can_cancel));
         let can_cancel = can_cancel.unwrap_or(false);
         if can_cancel {

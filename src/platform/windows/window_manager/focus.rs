@@ -30,7 +30,6 @@ impl ManagedWindow {
     }
 }
 
-/// Changes only the stacking order: puts a window right behind another one or at `HWND_TOP`.
 pub fn restack(h: HWND, after: HWND) -> Result<(), String> {
     let flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
     check(unsafe { SetWindowPos(h, after, 0, 0, 0, 0, flags) })
@@ -41,8 +40,6 @@ fn covers(frame: HWND, app: HWND) -> bool {
     std::iter::successors(Some(frame), next).any(|h| h == app)
 }
 
-/// When the frame is about to be activated, raises the selected app instead and puts the frame
-/// right behind it.
 pub fn activate_behind_selected(frame: &Frame, position: &mut WINDOWPOS) -> Result<(), String> {
     if position.flags & (SWP_NOZORDER | SWP_NOACTIVATE) != 0 {
         return Ok(());

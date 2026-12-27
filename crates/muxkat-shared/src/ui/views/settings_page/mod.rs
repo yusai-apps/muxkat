@@ -180,7 +180,7 @@ impl State {
         }
     }
 
-    /// Returns whether the settings changed.
+    #[must_use = "settings that changed have to be saved"]
     pub fn update(&mut self, message: Message, settings: &mut AppSettings) -> bool {
         match message {
             Message::Back => return false,
@@ -235,7 +235,6 @@ fn bold(color: Color) -> TextStyle {
     text_style(13.0, FontWeight::SemiBold, color)
 }
 
-/// Draws controls and records where they are, so that `State` can find them under the pointer.
 struct Painter<'a> {
     canvas: &'a mut dyn Canvas,
     pal: Palette,
@@ -244,7 +243,6 @@ struct Painter<'a> {
 }
 
 impl Painter<'_> {
-    /// Returns whether the pointer is on the control.
     fn push_hit(&mut self, rect: Rect, action: Message) -> bool {
         let index = self.hits.len();
         self.hits.push(HitRegion { rect, action });
@@ -264,7 +262,6 @@ impl Painter<'_> {
     }
 }
 
-/// Stacks controls below each other in the space between `left` and `right`.
 struct Column<'a, 'c> {
     painter: &'a mut Painter<'c>,
     left: f32,
@@ -285,12 +282,14 @@ impl Column<'_, '_> {
     }
 
     fn toggle(&mut self, title: &str, description: &str, on: bool, action: Message) {
-        let track = self.setting(title, description, Size::new(42.0, 22.0), action);
+        let track =
+            self.draw_setting_and_place_control(title, description, Size::new(42.0, 22.0), action);
         draw_toggle(self.painter.canvas, track, on, self.painter.pal);
     }
 
     fn value(&mut self, title: &str, description: &str, value: &str, action: Message) {
-        let pill = self.setting(title, description, Size::new(126.0, 28.0), action);
+        let pill =
+            self.draw_setting_and_place_control(title, description, Size::new(126.0, 28.0), action);
         draw_button(
             self.painter.canvas,
             pill,
@@ -301,8 +300,13 @@ impl Column<'_, '_> {
         );
     }
 
-    /// Returns where the setting's control goes.
-    fn setting(&mut self, title: &str, description: &str, control: Size, action: Message) -> Rect {
+    fn draw_setting_and_place_control(
+        &mut self,
+        title: &str,
+        description: &str,
+        control: Size,
+        action: Message,
+    ) -> Rect {
         let pal = self.painter.pal;
         let text_left = self.left + CARD_PADDING;
         let text_right = self.right - control.width - CARD_PADDING * 2.0;

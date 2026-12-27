@@ -1,4 +1,3 @@
-//! The frames, the groups in them, and how the user moves between them on every system.
 use crate::{
     core::{
         app::{App, Identity},
@@ -20,7 +19,6 @@ pub use desktop::{Desktop, Front, ManagedWindowOf, ScreenPoint, SessionOf, Windo
 pub use frame::{Frame, FrameId, Opening};
 pub use menu::{GroupMenuAction, GroupMenuItem};
 
-/// Whether an action changed the window manager, which then has to be published.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[must_use]
 pub enum Outcome {
@@ -44,24 +42,20 @@ pub enum DropTarget<H> {
     Desktop(ScreenPoint),
 }
 
-/// The gap in front of a group's tab, or after the last one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Gap<H> {
     pub frame: H,
     pub index: usize,
 }
 
-/// Every frame and the groups in them. Changes happen on a copy, which is then published.
 #[derive(Clone, Default)]
 pub struct WindowManager<D: Desktop> {
     pub frames: Vec<Frame<D>>,
     last_used: Option<FrameId>,
-    /// Windows outside every group that a tab without a window would connect to.
     unmanaged: Vec<(WindowOf<D>, Identity)>,
     desktop: D,
 }
 
-/// Where a group is: the frame's index in the window manager and the group's index in that frame.
 #[derive(Clone, Copy)]
 struct GroupPosition {
     frame: usize,
@@ -140,7 +134,6 @@ impl<D: Desktop> WindowManager<D> {
         self.frames.iter().filter_map(|frame| frame.handle)
     }
 
-    /// The frame that shortcuts and the tray menu act on.
     pub fn last_used(&self) -> Option<D::Handle> {
         self.last_used
             .and_then(|id| self.by_id(id))
@@ -165,7 +158,6 @@ impl<D: Desktop> WindowManager<D> {
         tabs.filter(|t| !t.is_attached()).map(|t| t.app().as_ref())
     }
 
-    /// Finds out which tabs would launch their app and which would connect to a window.
     pub fn find_unmanaged_windows(&mut self) -> Result<(), String> {
         self.unmanaged.clear();
         if self.detached_apps().next().is_some() {
@@ -236,7 +228,6 @@ impl<D: Desktop> WindowManager<D> {
         Ok(())
     }
 
-    /// Changes the current group of a frame.
     pub fn with_current_group(
         &mut self,
         handle: D::Handle,
@@ -273,8 +264,6 @@ impl<D: Desktop> WindowManager<D> {
         })
     }
 
-    /// Carries out a control that acts on groups. The ones that act on the frame's window are left
-    /// to the caller.
     pub fn navigate(&mut self, handle: D::Handle, nav: Nav) -> Result<Outcome, String> {
         match nav {
             Nav::NewGroup => self.add_group(handle)?,
@@ -282,7 +271,8 @@ impl<D: Desktop> WindowManager<D> {
             Nav::CloseGroup(index) => self.close_group(handle, index)?,
             nav => {
                 let session = self.frame(handle).and_then(|f| f.groups.current());
-                let Some(message) = session.and_then(|session| nav.message(&session.group)) else {
+                let Some(message) = session.and_then(|session| nav.group_message(&session.group))
+                else {
                     return Ok(Outcome::Unchanged);
                 };
                 self.update(handle, message)?;
@@ -291,9 +281,8 @@ impl<D: Desktop> WindowManager<D> {
         Ok(Outcome::Changed)
     }
 
-    /// Selects the tab and group of whatever app the user has in front. Reading the foreground
-    /// here, instead of trusting the event that led here, keeps a late event from selecting an
-    /// app the user has already left.
+    /// An event can arrive after the user has left the app it is about, so this reads the
+    /// foreground itself.
     pub fn follow_foreground(&mut self) -> Result<Outcome, String> {
         let handles: Vec<_> = self.handles().collect();
         let (front, owner) = match self.desktop.front(&handles) {
@@ -344,7 +333,6 @@ impl<D: Desktop> WindowManager<D> {
         &self.frames[at.frame].groups.groups()[at.group]
     }
 
-    /// Every group, the ones the user can see first.
     fn positions(&self) -> Vec<GroupPosition> {
         let mut positions: Vec<_> = self
             .frames
@@ -364,8 +352,7 @@ impl<D: Desktop> WindowManager<D> {
         positions
     }
 
-    /// Puts an app the user opened outside Muxkat into its saved tab. An app saved in several
-    /// tabs stays out, because any of them could be the wrong one.
+    /// An app saved in several tabs stays out, because any of them could be the wrong one.
     fn adopt(&mut self, front: &WindowOf<D>) -> Result<Option<GroupPosition>, String> {
         let waits = |session: &SessionOf<D>| {
             session.group.auto_rebind_enabled() && session.group.tabs().iter().any(|t| t.is_saved())
@@ -402,7 +389,6 @@ impl<D: Desktop> WindowManager<D> {
         found
     }
 
-    /// Gives a new window of another app to the tab that waits for it.
     pub fn window_opened(&mut self, opened: &WindowOf<D>) -> Result<Outcome, String> {
         if !self.awaits_window() || !self.desktop.is_groupable(opened) {
             return Ok(Outcome::Unchanged);
@@ -447,7 +433,6 @@ impl<D: Desktop> WindowManager<D> {
         self.present(handle)
     }
 
-    /// Brings the current group of a frame to the front.
     pub fn present(&mut self, handle: D::Handle) -> Result<(), String> {
         let Some(frame) = self.frame(handle).cloned() else {
             return Ok(());
@@ -492,7 +477,6 @@ impl<D: Desktop> WindowManager<D> {
         }
     }
 
-    /// Shows a saved group, in the frame it is already in or as a new tab of this one.
     fn open_group(&mut self, handle: D::Handle, group: GroupId) -> Result<(), String> {
         let open = self
             .frames
@@ -541,7 +525,6 @@ impl<D: Desktop> WindowManager<D> {
         Ok(())
     }
 
-    /// Applies what the user changed on the settings page of a frame.
     pub fn apply_settings(
         &mut self,
         handle: D::Handle,
@@ -578,7 +561,6 @@ impl<D: Desktop> WindowManager<D> {
         self.sessions().nth(1).is_some()
     }
 
-    /// Takes a group off the screen. It stays saved, and its app windows go back where they were.
     pub fn close_group(&mut self, handle: D::Handle, index: usize) -> Result<(), String> {
         let Some(frame) = self.frame_mut(handle) else {
             return Ok(());
@@ -594,7 +576,6 @@ impl<D: Desktop> WindowManager<D> {
         released
     }
 
-    /// Releases every group of a frame, even if some app windows fail, and drops the frame.
     pub fn discard_frame(&mut self, id: FrameId) -> Result<(), String> {
         let Some(index) = self.frames.iter().position(|frame| frame.id == id) else {
             return Ok(());
@@ -606,7 +587,6 @@ impl<D: Desktop> WindowManager<D> {
         self.frame_mut(handle).map_or(Ok(()), Frame::release_groups)
     }
 
-    /// Moves a group to where its tab was dropped.
     pub fn drop_group(
         &mut self,
         handle: D::Handle,
@@ -676,7 +656,6 @@ impl<D: Desktop> WindowManager<D> {
         }
     }
 
-    /// Removes frames without groups and returns the ones that were open.
     fn take_empty_frames(&mut self) -> Vec<D::Handle> {
         let empty = |frame: &Frame<D>| frame.groups.is_empty();
         let closed = self.frames.iter().filter(|frame| empty(frame));
@@ -698,13 +677,11 @@ impl<D: Desktop> WindowManager<D> {
             .unwrap_or_default()
     }
 
-    /// The session of a group that is the current one of its frame.
     fn shown_session(&self, group: &GroupId) -> Option<&SessionOf<D>> {
         let mut shown = self.frames.iter().filter_map(|f| f.groups.current());
         shown.find(|session| session.group.id() == group)
     }
 
-    /// The settings page marks this group and compares against it.
     fn mark_current_group(&mut self) {
         let group = self
             .used_session()
@@ -719,7 +696,6 @@ impl<D: Desktop> WindowManager<D> {
         }
     }
 
-    /// Saves which groups each frame shows, for the next launch.
     pub fn save_frames(&mut self) -> Result<(), String> {
         let frames: Vec<_> = self
             .frames
@@ -747,9 +723,6 @@ impl<D: Desktop> WindowManager<D> {
         shape(self) != shape(previous)
     }
 
-    /// Finishes a change before it is published: drops closed windows and empty frames, saves what
-    /// has to outlive the app, and picks the sidebar rows to scroll to. Returns the open frames
-    /// that lost their last group, even if saving failed.
     pub fn settle(&mut self, previous: &Self) -> (Vec<D::Handle>, Result<(), String>) {
         self.retain_live();
         let closed = self.take_empty_frames();
@@ -773,7 +746,8 @@ impl<D: Desktop> WindowManager<D> {
         (closed, result)
     }
 
-    /// Records a member's session before its frame is shown, which lays out the stored frames.
+    /// Showing the frame lays out the stored frames, so the member's session has to be recorded
+    /// first.
     pub fn replace_session(&mut self, handle: D::Handle, session: &SessionOf<D>) {
         if let Some(frame) = self.frame_mut(handle)
             && let Some(index) = frame.position(session.group.id())

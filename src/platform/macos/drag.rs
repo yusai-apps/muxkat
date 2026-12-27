@@ -1,4 +1,3 @@
-//! What following the mouse takes on macOS.
 use super::{
     frame_window::Handle,
     hotkeys, screen,
@@ -11,10 +10,10 @@ use muxkat_shared::{
 use objc2::{MainThreadMarker, MainThreadOnly, rc::Retained};
 use objc2_app_kit::*;
 use objc2_foundation::{NSDate, NSPoint, NSRect, NSSize, NSString};
+use std::ops::ControlFlow;
 
 pub use super::screen::pointer;
 
-/// How far the mouse has to move before a press becomes a drag.
 pub fn threshold() -> ScreenPoint {
     ScreenPoint { x: 4, y: 4 }
 }
@@ -27,11 +26,10 @@ pub fn is_escape_down() -> bool {
     hotkeys::escape_pressed()
 }
 
-/// Lets every frame handle its events, so both title bars redraw during the drag. Returns whether
-/// the app keeps running.
-pub fn handle_events() -> bool {
+/// Both title bars have to redraw during the drag, so every frame gets its events.
+pub fn handle_events() -> ControlFlow<()> {
     let Some(mtm) = MainThreadMarker::new() else {
-        return false;
+        return ControlFlow::Break(());
     };
     let app = NSApplication::sharedApplication(mtm);
     let mut until = NSDate::dateWithTimeIntervalSinceNow(0.01);
@@ -44,10 +42,9 @@ pub fn handle_events() -> bool {
         app.sendEvent(&event);
         until = NSDate::distantPast();
     }
-    true
+    ControlFlow::Continue(())
 }
 
-/// The window under a point of the screen, and that point inside it.
 pub fn window_at(at: ScreenPoint) -> Option<(Handle, Point)> {
     let mtm = MainThreadMarker::new()?;
     let at = screen::to_cocoa(at);
@@ -61,7 +58,7 @@ pub fn window_at(at: ScreenPoint) -> Option<(Handle, Point)> {
     Some((Retained::as_ptr(&window).cast_mut(), point))
 }
 
-/// The group's name next to the pointer. Apps cover the frame, so the frame can't draw it.
+/// Apps cover the frame, so the frame can't draw the label.
 pub struct Label(Option<Retained<NSPanel>>);
 
 impl Label {

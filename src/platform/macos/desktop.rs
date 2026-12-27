@@ -21,8 +21,7 @@ pub fn frontmost_pid() -> Option<i32> {
         .map(|app| app.processIdentifier())
 }
 
-/// The focused window of the active app, or `None` while that is Muxkat.
-pub fn focused_window() -> Option<Window> {
+pub fn focused_window_of_other_app() -> Option<Window> {
     let pid = frontmost_pid().filter(|&pid| pid != std::process::id() as i32)?;
     let element = ax::focused_window(pid)?;
     Some(Window { pid, element })
@@ -55,7 +54,8 @@ impl Desktop for MacDesktop {
                 Front::Nothing
             };
         }
-        let Some(window) = focused_window().filter(|w| !w.element.flag("AXMinimized")) else {
+        let Some(window) = focused_window_of_other_app().filter(|w| !w.element.flag("AXMinimized"))
+        else {
             return Front::Nothing;
         };
         let owner = window.element.sheet_owner();

@@ -28,8 +28,7 @@ pub enum Nav {
 }
 
 impl Nav {
-    /// What the control asks of its group, or `None` for one that acts on the frame or its groups.
-    pub fn message<W>(self, group: &group::Group<W>) -> Option<Message> {
+    pub fn group_message<W>(self, group: &group::Group<W>) -> Option<Message> {
         match self {
             Self::ToggleSidebar => Some(Message::ToggleSidebar),
             Self::Settings => Some(Message::OpenSettings),
@@ -64,19 +63,15 @@ pub enum Screen {
 #[derive(Debug, Clone)]
 pub struct TabView {
     pub name: String,
-    /// The smaller line under the name.
     pub detail: Option<String>,
     pub icon: Option<IconId>,
-    /// Selecting a tab that is not open launches its app.
     pub is_open: bool,
     pub shortcut: Option<String>,
 }
 
-/// What only the platform knows about the apps and windows behind the tabs.
 pub trait Windows<W> {
     fn icon(&mut self, app: &App) -> Option<IconId>;
     fn title(&mut self, window: &W) -> String;
-    /// Whether an app without a window in the group has one outside it.
     fn is_open(&mut self, app: &App) -> bool;
 }
 
@@ -120,14 +115,13 @@ pub struct View {
     pub controls: WindowControls,
 }
 
-/// Where a tab is in the sidebar, which lists closed apps after the open ones.
+/// The sidebar lists closed apps after the open ones, so this differs from the tab's index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slot {
     pub position: usize,
     pub is_closed: bool,
 }
 
-/// What a group shows where its selected app would be.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmptyMessage {
     pub title: String,
@@ -157,7 +151,6 @@ impl View {
         Some(EmptyMessage { title, hint })
     }
 
-    /// The sidebar row that is highlighted, either a tab or "Add an app".
     pub fn active_row(&self) -> Option<Nav> {
         match self.screen {
             Screen::Picker { tab } => Some(tab.map_or(Nav::AddApp, Nav::Tab)),
@@ -207,8 +200,7 @@ pub fn view<W>(
     }
 }
 
-/// What is under a point of the title bar or the top edge. The system resizes and moves the frame
-/// with them.
+/// The system resizes and moves the frame with the result.
 pub fn hit_chrome(
     layout: &ShellLayout,
     viewport: Size,
