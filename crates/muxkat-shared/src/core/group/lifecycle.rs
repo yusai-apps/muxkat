@@ -35,7 +35,7 @@ impl<W> Group<W> {
         let launched = choices.is_empty();
         if launched {
             show_and_launch(tab.app())?;
-            // Shell activation can deliver window events before we can record the pending tab.
+            // Shell activation can deliver window events before the pending tab is recorded.
             choices = matches(tab.app())?;
         }
         Ok(match choices.len() {

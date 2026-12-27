@@ -89,7 +89,7 @@ impl ManagedWindow {
 
     pub fn live(self) -> bool {
         // Close-to-tray Electron apps hide their HWND instead of destroying it.
-        // Treating a hidden window as live lets us re-show it externally via Win32,
+        // Treating a hidden window as live lets Muxkat re-show it externally via Win32,
         // which desynchronizes Win32 WS_VISIBLE from Chromium's hidden Aura/compositor state.
         unsafe { GetPropW(self.handle, tag()) == self.handle && IsWindowVisible(self.handle) != 0 }
     }
