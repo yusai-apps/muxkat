@@ -108,6 +108,12 @@ pub fn stop() {
     tray::remove();
 }
 
+pub fn apps_outlive_exit() -> bool {
+    // Windows ends Muxkat with the same message to update it as when the user signs out, but only
+    // signing out closes the other apps too.
+    unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) == 0 }
+}
+
 pub fn wake() {
     unsafe {
         PostMessageW(CONTROLLER.get(), WAKE, 0, 0);

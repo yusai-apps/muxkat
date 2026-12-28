@@ -10,7 +10,7 @@ use self::macos as system;
 use self::windows as system;
 
 pub use system::{
-    APPS_OUTLIVE_EXIT, Desktop, app_data, catalog, catalog_notifier, dialogs, drag, frame_window,
+    Desktop, app_data, apps_outlive_exit, catalog, catalog_notifier, dialogs, drag, frame_window,
     hotkeys, icons, is_moving_frame, menus, prepare, start, stop, stop_listening, theme,
     update_taskbar, wake, window_title,
 };

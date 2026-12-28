@@ -337,12 +337,8 @@ fn shut_down(mut manager: WindowManager) {
     let mut results = vec![manager.save_frames()];
     settings_page::close_if_open();
     platform::stop_listening();
-    manager::store(WindowManager::default());
-    let nothing = WindowManager::default();
-    results.push(platform::update_taskbar(&manager, &nothing));
     let handles: Vec<_> = manager.handles().collect();
-    let frames = frame_ids(&manager).into_iter();
-    results.extend(frames.map(|id| manager.discard_frame(id)));
+    results.extend(release_windows(&mut manager));
     for error in results.into_iter().filter_map(Result::err) {
         dialogs::alert(owner, &error);
     }
@@ -356,12 +352,19 @@ fn shut_down(mut manager: WindowManager) {
 pub(super) fn finish_before_exit() {
     let mut manager = manager::snapshot();
     let _ = manager.save_frames();
-    if platform::APPS_OUTLIVE_EXIT {
-        manager::store(WindowManager::default());
-        for id in frame_ids(&manager) {
-            let _ = manager.discard_frame(id);
-        }
+    if platform::apps_outlive_exit() {
+        let _ = release_windows(&mut manager);
     }
+}
+
+fn release_windows(manager: &mut WindowManager) -> Vec<Result<(), String>> {
+    let mut results = vec![platform::update_taskbar(manager, &WindowManager::default())];
+    let frames = frame_ids(manager).into_iter();
+    results.extend(frames.map(|id| manager.discard_frame(id)));
+    // Moving another app's window lets Windows deliver the message that ends Muxkat for an update.
+    // `finish_before_exit` then has to find the windows that are still left.
+    manager::store(WindowManager::default());
+    results
 }
 
 fn frame_ids(manager: &WindowManager) -> Vec<FrameId> {

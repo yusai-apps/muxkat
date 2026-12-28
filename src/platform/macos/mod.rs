@@ -23,7 +23,9 @@ use platform::MacPlatform;
 use crate::app::WindowManager;
 
 /// The apps in groups go on running, so they have to get their windows back first.
-pub const APPS_OUTLIVE_EXIT: bool = true;
+pub fn apps_outlive_exit() -> bool {
+    true
+}
 
 /// The Dock shows one icon for each app and none for each window.
 pub fn update_taskbar(_: &WindowManager, _: &WindowManager) -> Result<(), String> {
