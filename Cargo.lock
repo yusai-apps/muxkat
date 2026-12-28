@@ -4120,7 +4120,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "muxkat"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "embed-resource",
  "gpui",
@@ -4139,7 +4139,7 @@ dependencies = [
 
 [[package]]
 name = "muxkat-shared"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4148,7 +4148,7 @@ dependencies = [
 
 [[package]]
 name = "muxkat-ui"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "futures",
  "gpui",
