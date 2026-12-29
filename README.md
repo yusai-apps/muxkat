@@ -1,28 +1,39 @@
 <p align="center"><img src="assets/muxkat.svg" width="72" alt=""></p>
 <h1 align="center">Muxkat</h1>
-<p align="center">Put app windows together in one window with tabs.</p>
+<p align="center">Muxkat puts the apps you use together into one window with tabs.</p>
 
-![Muxkat with three apps in one group](assets/screenshots/group.png)
+![Reduce window clutter: four separate app windows become one Muxkat window with a tab for each app](assets/screenshots/reduce-clutter.png)
 
-Muxkat groups the windows of apps you already use. Each app gets a tab in the sidebar, and each group gets a tab at the
-top. Move or resize the Muxkat window and its apps move with it.
+Whether you work with a browser, a chat and an editor, or study with a PDF and your notes, your windows stay together
+instead of getting lost behind each other. Move or resize the Muxkat window and its apps follow.
 
-That is all it does. The apps stay as they are: they aren't embedded or changed, and when you detach one it goes back to
-where it was. Muxkat is also small, and it only runs while one of its windows is open.
+Muxkat works with the apps you already have and doesn't change them. When you close it, every window goes back to where
+it was.
 
-![Choosing an app to add to a group](assets/screenshots/add-app.png)
+## What you can do
 
-## Using it
+![Keep your projects apart: groups named Website, Study and Personal as tabs at the top](assets/screenshots/projects-apart.png)
 
-- **Add an app** lists your open windows and installed apps. An app that isn't running starts when you select its tab.
-- **Alt+1** to **Alt+9** switch between the apps of the group you used last, from anywhere. You can change the modifier
-  or turn this off in the settings.
-- Right-click a tab to detach, move or remove it. Drag a group out to give it its own window.
-- Closing the last window quits Muxkat and puts every app back.
+Give work, study and personal apps their own groups. Drag a group out to give it its own window, for example on a second
+screen. Your groups are still there next time.
 
-Muxkat runs on Windows 10 (version 2004) or later. There is also an unfinished macOS prototype.
+![Get to the right app faster: Alt+3 selects the third app in the sidebar](assets/screenshots/right-app-faster.png)
 
-Muxkat can't group windows of programs that run as administrator, because Windows doesn't let other programs move them.
+Press Alt+1 to Alt+9 from anywhere to switch between the apps of the group you used last. You can change these shortcuts
+or turn them off in the settings.
+
+![Bring your favorite apps together: the Add an app screen with a search box and the open windows](assets/screenshots/apps-together.png)
+
+Choose from your open windows and installed apps. An app that isn't running starts when you select its tab. To take one
+out again, right-click its tab.
+
+## Good to know
+
+- Muxkat runs on Windows 10 (version 2004) or later. There is also an unfinished macOS prototype.
+- Programs that run as administrator can't be added, because Windows doesn't let other programs move their windows.
+- Some apps have a minimum or fixed window size and may not fit exactly.
+- Muxkat has no accounts, ads or tracking, and it doesn't connect to the internet. See the
+  [privacy policy](PRIVACY.md).
 
 ## Building it
 
@@ -44,5 +55,3 @@ an issue.
 
 Muxkat is licensed under the [GNU General Public License v3.0](LICENSE). It uses a modified copy of GPUI, in
 [vendor/gpui](vendor/gpui), which has its own [Apache 2.0 license](vendor/gpui/LICENSE-APACHE).
-
-[Privacy policy](PRIVACY.md)
