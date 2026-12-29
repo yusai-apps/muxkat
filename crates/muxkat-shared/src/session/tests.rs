@@ -253,6 +253,7 @@ fn one_window_that_cannot_be_released_does_not_strand_the_others() {
 #[test]
 fn the_catalog_lists_open_windows_first_and_skips_apps_already_shown_or_added() {
     let (alpha, beta, gamma) = (app("alpha"), app("beta"), app("gamma"));
+    let delta = app("Delta");
     let open = vec![Choice {
         app: alpha.clone(),
         window: Some(1),
@@ -260,14 +261,17 @@ fn the_catalog_lists_open_windows_first_and_skips_apps_already_shown_or_added() 
     }];
     let listed = catalog(
         open,
-        vec![alpha.clone(), beta.clone(), gamma],
+        vec![gamma, alpha.clone(), beta.clone(), delta],
         std::slice::from_ref(&beta.identity),
     );
     let names: Vec<_> = listed
         .iter()
         .map(|c| (c.app.name.as_str(), c.window))
         .collect();
-    assert_eq!(names, [("alpha", Some(1)), ("gamma", None)]);
+    assert_eq!(
+        names,
+        [("alpha", Some(1)), ("Delta", None), ("gamma", None)]
+    );
 }
 
 #[test]

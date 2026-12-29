@@ -72,7 +72,7 @@ pub fn catalog<W>(
     installed: Vec<Arc<App>>,
     already_added: &[Identity],
 ) -> Vec<Choice<W>> {
-    let closed: Vec<_> = installed
+    let mut closed: Vec<_> = installed
         .into_iter()
         .filter(|app| {
             !open.iter().any(|c| app.identity.matches(&c.app.identity))
@@ -80,6 +80,7 @@ pub fn catalog<W>(
         })
         .map(Choice::installed)
         .collect();
+    closed.sort_by_cached_key(|choice| choice.app.name.to_lowercase());
     open.into_iter().chain(closed).collect()
 }
 

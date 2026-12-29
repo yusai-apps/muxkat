@@ -83,7 +83,6 @@ pub fn installed() -> Result<Vec<Arc<App>>, String> {
         .bundleIdentifier()
         .map(|id| id.to_string());
     apps.retain(|app| app.identity.id != own);
-    apps.sort_by_key(|app| app.name.to_lowercase());
     Ok(apps)
 }
 

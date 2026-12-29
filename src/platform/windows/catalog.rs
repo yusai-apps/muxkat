@@ -7,7 +7,9 @@ use std::{
 };
 use windows::{
     Win32::{
-        Storage::EnhancedStorage::{PKEY_AppUserModel_ID, PKEY_Link_TargetParsingPath},
+        Storage::EnhancedStorage::{
+            PKEY_AppUserModel_ID, PKEY_Link_Arguments, PKEY_Link_TargetParsingPath,
+        },
         UI::Shell::*,
     },
     core::{Interface, PWSTR},
@@ -92,6 +94,19 @@ fn owned(s: PWSTR) -> String {
     }
 }
 
+const FILE_EXPLORER: &str = "Microsoft.Windows.Explorer";
+
+struct Shortcut {
+    app: Arc<App>,
+    has_arguments: bool,
+}
+
+fn in_matching_order(mut shortcuts: Vec<Shortcut>) -> Vec<Arc<App>> {
+    // Several shortcuts can start one program, and arguments make it open something specific.
+    shortcuts.sort_by_cached_key(|s| (s.has_arguments, s.app.name.to_lowercase()));
+    shortcuts.into_iter().map(|s| s.app).collect()
+}
+
 pub fn installed() -> Result<Vec<Arc<App>>, String> {
     start_menu_apps().map_err(|e| e.to_string())
 }
@@ -100,7 +115,7 @@ fn start_menu_apps() -> windows::core::Result<Vec<Arc<App>>> {
     unsafe {
         let folder: IShellItem = SHGetKnownFolderItem(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None)?;
         let items: IEnumShellItems = folder.BindToHandler(None, &BHID_EnumItems)?;
-        let mut apps = Vec::new();
+        let mut shortcuts = Vec::new();
         loop {
             let mut next = [None];
             items.Next(&mut next, None)?;
@@ -114,18 +129,32 @@ fn start_menu_apps() -> windows::core::Result<Vec<Arc<App>>> {
                 .map(owned)
                 .ok()
                 .filter(|s| !s.is_empty());
-            let path = item
-                .GetString(&PKEY_Link_TargetParsingPath)
-                .map(owned)
-                .ok()
-                .filter(|p| Path::new(p).is_absolute());
+            let path = if id.as_deref() == Some(FILE_EXPLORER) {
+                // Its shortcut names a shell folder, which can't be matched to its windows.
+                Some(file_explorer_path()?)
+            } else {
+                item.GetString(&PKEY_Link_TargetParsingPath)
+                    .map(owned)
+                    .ok()
+                    .filter(|p| Path::new(p).is_absolute())
+            };
             if id.is_some() || path.is_some() {
-                apps.push(App::new(name, Identity { id, path }));
+                shortcuts.push(Shortcut {
+                    app: App::new(name, Identity { id, path }),
+                    has_arguments: item
+                        .GetString(&PKEY_Link_Arguments)
+                        .map(owned)
+                        .is_ok_and(|arguments| !arguments.trim().is_empty()),
+                });
             }
         }
-        apps.sort_by_cached_key(|a| a.name.to_lowercase());
-        Ok(apps)
+        Ok(in_matching_order(shortcuts))
     }
+}
+
+fn file_explorer_path() -> windows::core::Result<String> {
+    let folder = unsafe { SHGetKnownFolderPath(&FOLDERID_Windows, KF_FLAG_DEFAULT, None)? };
+    Ok(format!(r"{}\explorer.exe", owned(folder)))
 }
 
 fn product(path: &[u16]) -> Option<String> {
@@ -184,5 +213,33 @@ mod tests {
         let apps = installed().unwrap();
         let cache = IconCache::default();
         assert!(apps.iter().any(|a| cache.load_icon(a).is_some()));
+    }
+
+    fn app_of_window<'a>(apps: &'a [Arc<App>], path: &str) -> Option<&'a Arc<App>> {
+        let window = App::from_path(path.into(), None).identity.clone();
+        apps.iter().find(|app| app.identity.matches(&window))
+    }
+
+    #[test]
+    fn file_explorer_windows_belong_to_the_file_explorer_entry() {
+        let _com = Apartment::enter().unwrap();
+        let apps = installed().unwrap();
+        let path = format!(r"{}\explorer.exe", std::env::var("windir").unwrap());
+        let explorer = app_of_window(&apps, &path).unwrap();
+        assert_eq!(explorer.identity.id.as_deref(), Some(FILE_EXPLORER));
+    }
+
+    #[test]
+    fn windows_belong_to_the_shortcut_that_only_starts_the_program() {
+        let shortcut = |name: &str, has_arguments| Shortcut {
+            app: App::from_path(r"C:\cmd.exe".into(), Some(name.into())),
+            has_arguments,
+        };
+        let apps = in_matching_order(vec![
+            shortcut("Build tools prompt", true),
+            shortcut("Command Prompt", false),
+        ]);
+        let prompt = app_of_window(&apps, r"C:\cmd.exe").unwrap();
+        assert_eq!(prompt.name, "Command Prompt");
     }
 }
