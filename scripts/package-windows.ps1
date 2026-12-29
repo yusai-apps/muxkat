@@ -46,10 +46,15 @@ $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\make
     Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
 if (-not $sdk) { throw 'The Windows SDK is missing. Install it from the Visual Studio Installer.' }
 
-# Panic messages contain source paths, which would publish the name of the user who built the package.
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME '.cargo' }
 $previousFlags = $env:CARGO_ENCODED_RUSTFLAGS
-$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargoHome=cargo", "--remap-path-prefix=$root=muxkat" -join [char]0x1f
+$env:CARGO_ENCODED_RUSTFLAGS = @(
+    # Panic messages contain source paths, which would publish the name of the user who built the package.
+    "--remap-path-prefix=$cargoHome=cargo"
+    "--remap-path-prefix=$root=muxkat"
+    # Windows doesn't come with vcruntime140.dll, and without it an exe that links to it can't start.
+    '-Ctarget-feature=+crt-static'
+) -join [char]0x1f
 Push-Location $root
 try { Invoke-Tool 'cargo' 'build', '--release', '--locked' }
 finally {
